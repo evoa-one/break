@@ -1,7 +1,6 @@
 // Soft optional sounds, off until the visitor turns them on (in memory only).
 let on = false, ctx = null;
 const subs = new Set();
-export const soundOn = () => on;
 export function toggleSound() { on = !on; if (on) tone(392, 0.25, 0.04); subs.forEach((f) => f(on)); return on; }
 export function onSound(f) { subs.add(f); f(on); }
 export function tone(freq, dur = 0.4, gain = 0.05) {

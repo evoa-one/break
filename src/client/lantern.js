@@ -1,4 +1,4 @@
-import { newSet, shadow, fits, solved, SLOTS } from './logic/lantern.mjs';
+import { newSet, shadow, fits, solved, SLOTS, LEVELS, fromLevel } from './logic/lantern.mjs';
 import { tone, bindSoundButton } from './sound.js';
 
 const T = JSON.parse(document.getElementById('i18n').textContent);
@@ -7,18 +7,23 @@ const status = document.getElementById('status');
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
 const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-const SHAPES = ['circle', 'diamond', 'leaf'];
+const tabs = document.getElementById('tabs');
+const done = LEVELS.map(() => false);
+let cur = 0;
 const ang = (i) => (i / SLOTS) * Math.PI * 2 - Math.PI / 2;
 
 function shapePath(kind, x, y, r) {
+  if (kind === 'square') return `M${x - r + 2} ${y - r}H${x + r - 2}Q${x + r} ${y - r} ${x + r} ${y - r + 2}V${y + r - 2}Q${x + r} ${y + r} ${x + r - 2} ${y + r}H${x - r + 2}Q${x - r} ${y + r} ${x - r} ${y + r - 2}V${y - r + 2}Q${x - r} ${y - r} ${x - r + 2} ${y - r}Z`;
   if (kind === 'diamond') return `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
   if (kind === 'leaf') return `M${x - r} ${y + r}Q${x - r} ${y - r} ${x + r} ${y - r}Q${x + r} ${y + r} ${x - r} ${y + r}Z`;
   return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 }
 
 let set, rows;
-function build() {
-  set = newSet();
+function build(level = -1) {
+  cur = level;
+  set = level >= 0 ? fromLevel(level) : newSet();
+  tabs.querySelectorAll('button').forEach((t, i) => { t.setAttribute('aria-pressed', String(i === level)); t.classList.toggle('home', done[i]); });
   root.replaceChildren();
   const wallBox = document.createElement('div'); wallBox.className = 'wall';
   const lamps = document.createElement('div'); lamps.className = 'lamps';
@@ -31,8 +36,8 @@ function build() {
     const lit = [];
     for (let s = 0; s < SLOTS; s++) {
       const x = 28 + s * 20;
-      if (tgt[s]) el('path', { d: shapePath(SHAPES[i], x, 20, 9), class: 'outline' }, wall);
-      lit.push(el('path', { d: shapePath(SHAPES[i], x, 20, 6.5), class: 'spot' }, wall));
+      if (tgt[s]) el('path', { d: shapePath(set.shapes[i], x, 20, 9), class: 'outline' }, wall);
+      lit.push(el('path', { d: shapePath(set.shapes[i], x, 20, 6.5), class: 'spot' }, wall));
     }
     wallBox.appendChild(wall);
     // Lantern sleeve seen from above; the whole button turns it one step.
@@ -44,7 +49,7 @@ function build() {
     el('circle', { r: 46, class: 'glow' }, svg);
     const g = el('g', { class: 'sleeve' }, svg);
     el('circle', { r: 40, class: 'sleeve-body' }, g);
-    mask.forEach((open, s) => { if (open) el('path', { d: shapePath(SHAPES[i], 30 * Math.cos(ang(s)), 30 * Math.sin(ang(s)), 6.5), class: 'win' }, g); });
+    mask.forEach((open, s) => { if (open) el('path', { d: shapePath(set.shapes[i], 30 * Math.cos(ang(s)), 30 * Math.sin(ang(s)), 6.5), class: 'win' }, g); });
     el('circle', { r: 9, class: 'flame' }, svg);
     lamp.appendChild(svg);
     const pair = document.createElement('div'); pair.className = 'pair'; pair.append(mk(T.turnLeft, '\u2039', -1), mk(T.turnRight, '\u203a', 1));
@@ -68,9 +73,17 @@ function turn(i, d) {
   set.turns[i] = (set.turns[i] + d + SLOTS) % SLOTS;
   paint(i, true);
   tone(fits(set, i) ? 523 : 330, 0.35);
-  if (solved(set)) { status.textContent = T.status.done; tone(659, 0.8, 0.04); }
+  if (solved(set)) {
+    status.textContent = T.status.done; tone(659, 0.8, 0.04);
+    if (cur >= 0) { done[cur] = true; tabs.children[cur].classList.add('home'); }
+  }
   else status.textContent = T.status.start;
 }
-document.getElementById('again').addEventListener('click', build);
+LEVELS.forEach((_, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.levelN, { n: i + 1 });
+  b.addEventListener('click', () => build(i));
+  tabs.appendChild(b);
+});
+document.getElementById('again').addEventListener('click', () => build(-1));
 bindSoundButton(document.getElementById('sound'), T.sound);
-build();
+build(0);

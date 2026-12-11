@@ -1,4 +1,4 @@
-import { newScene, matches, done, step } from './logic/postcard.mjs';
+import { newScene, SCENES, matches, done, step } from './logic/postcard.mjs';
 import { renderScene } from './logic/scene.mjs';
 import { tone, bindSoundButton } from './sound.js';
 
@@ -6,11 +6,15 @@ const T = JSON.parse(document.getElementById('i18n').textContent);
 const root = document.getElementById('game');
 const status = document.getElementById('status');
 const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-let target, mine, ui;
+let target, mine, ui, cur = -1;
+const tabs = document.getElementById('tabs');
+const finished = SCENES.map(() => false);
 const describe = (s) => s.map((v, i) => T.variants[i][v]).join(', ');
 
-function build() {
-  ({ target, start: mine } = newScene());
+function build(level = -1) {
+  cur = level;
+  ({ target, start: mine } = level >= 0 ? { target: [...SCENES[level].target], start: [...SCENES[level].start] } : newScene());
+  tabs.querySelectorAll('button').forEach((t, i) => { t.setAttribute('aria-pressed', String(i === level)); t.classList.toggle('home', finished[i]); });
   root.replaceChildren();
   const cards = document.createElement('div'); cards.className = 'cards';
   const mkCard = (cls, label) => { const f = document.createElement('figure'); f.className = cls; const c = document.createElement('figcaption'); c.textContent = label; const box = document.createElement('div'); box.className = 'art'; f.append(box, c); cards.appendChild(f); return box; };
@@ -36,7 +40,10 @@ function paint() {
   ui.mBox.innerHTML = renderScene(mine, 'm'); label(ui.mBox, mine);
   const m = matches(mine, target);
   ui.rows.forEach((r, i) => { r.val.textContent = T.variants[i][mine[i]]; r.li.classList.toggle('ok', m[i]); r.tick.textContent = m[i] ? '✓ ' + T.matches : ''; });
-  if (done(mine, target)) { status.textContent = T.status.done; tone(587, 0.9, 0.04); } else status.textContent = T.status.start;
+  if (done(mine, target)) {
+    status.textContent = T.status.done; tone(587, 0.9, 0.04);
+    if (cur >= 0) { finished[cur] = true; tabs.children[cur].classList.add('home'); }
+  } else status.textContent = T.status.start;
 }
 function save() {
   const svg = renderScene(mine, 'x'), img = new Image();
@@ -45,9 +52,15 @@ function save() {
     c.getContext('2d').drawImage(img, 0, 0, 1200, 800);
     c.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
   };
+  img.onerror = () => { status.textContent = T.status.saveFail; };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
-document.getElementById('again').addEventListener('click', build);
+SCENES.forEach((_, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.sceneN, { n: i + 1 });
+  b.addEventListener('click', () => build(i));
+  tabs.appendChild(b);
+});
+document.getElementById('again').addEventListener('click', () => build(-1));
 document.getElementById('save').addEventListener('click', save);
 bindSoundButton(document.getElementById('sound'), T.sound);
-build();
+build(0);

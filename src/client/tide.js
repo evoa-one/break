@@ -14,8 +14,9 @@ function tile(cls, text) { const d = document.createElement('div'); d.className 
 
 function draw(frame) {
   const b = BOARDS[cur], st = state[cur];
+  const fi0 = [...root.querySelectorAll('.fin')].indexOf(document.activeElement);
   root.replaceChildren();
-  const grid = document.createElement('div'); grid.className = 'tgrid'; grid.style.setProperty('--w', b.w); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', fmt(T.boardLabel, { n: cur + 1 }));
+  const grid = document.createElement('div'); grid.className = 'tgrid'; grid.style.setProperty('--w', b.w); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', fmt(T.boardLabel, { n: cur + 1, total: BOARDS.length }));
   const at = (x, y) => b.fins.findIndex((f) => f.x === x && f.y === y);
   for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
     const cell = tile('tcell');
@@ -35,6 +36,7 @@ function draw(frame) {
     grid.appendChild(cell);
   }
   root.appendChild(grid);
+  if (fi0 >= 0) grid.querySelectorAll('.fin')[fi0]?.focus({ preventScroll: true });
   tabs.querySelectorAll('button').forEach((t, i) => { t.setAttribute('aria-pressed', String(i === cur)); t.classList.toggle('home', state[i].home); });
   document.getElementById('undo').disabled = busy || !st.undo.length;
   document.getElementById('go').disabled = busy;
@@ -57,7 +59,7 @@ async function go() {
   draw(r.frames[r.frames.length - 1]);
 }
 document.getElementById('go').addEventListener('click', go);
-document.getElementById('undo').addEventListener('click', () => { const st = state[cur]; if (st.undo.length) { st.orient = st.undo.pop(); status.textContent = T.status.start; draw(rest()); } });
+document.getElementById('undo').addEventListener('click', () => { const st = state[cur]; if (st.undo.length) { st.orient = st.undo.pop(); st.home = false; status.textContent = T.status.start; draw(rest()); } });
 document.getElementById('reset').addEventListener('click', () => { state[cur] = { orient: startOrient(BOARDS[cur]), undo: [], home: false }; status.textContent = T.status.start; draw(rest()); });
 BOARDS.forEach((_, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.boardN, { n: i + 1 });

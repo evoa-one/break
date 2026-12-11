@@ -34,3 +34,8 @@ Cloudflare Pages: build command `npm run build`, output `dist`, Node 22. No depe
 - Lantern Match: three 8-window sleeves; turning is free in both directions; every set is solvable.
 - Tide Tray: three boards; a shell that misses simply rests; undo and reset per board; solvability is asserted in tests.
 - Postcard Layers: five layers, four overlays each; PNG is built on-device from code-drawn SVG.
+
+## Notes
+- Japanese and German Privacy pages fall back to the English body (`lang="en"`) until Herald supplies translations.
+- Fraunces and Instrument Sans are self-hosted (OFL, `public/fonts/`); CJK text uses system Noto/Hiragino/Malgun fallbacks.
+- `_headers` sends `Cache-Control: no-transform` on every response; the build fails without it.
