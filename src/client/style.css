@@ -68,7 +68,7 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 .lname{font-weight:600}.lval{text-align:center}.tick{grid-column:2/-1;font-size:.85rem;color:#3e6a3a;min-height:0}.tick:empty{display:none}
 @media(min-width:480px){.layers li{grid-template-columns:8rem 44px 1fr 44px 7rem}.tick{grid-column:auto}.tick:empty{display:block}}
 /* text sections */
-.copy{max-width:66ch}.copy ol,.copy ul{padding-left:1.3rem}.copy li{margin:.3rem 0}
+.copy{max-width:66ch}.copy ol,.copy ul{padding-left:1.3rem}.copy li{margin:.3rem 0}.copy h2{font-size:1.15rem;margin:1.6rem 0 .4rem}.copy{overflow-wrap:anywhere}
 .crumb{display:inline-block;margin-top:.3rem;font-size:.95rem}
 .ad{margin:2rem 0 0;min-height:100px}.ad[hidden]{display:none}.ad small{display:block;color:var(--mute);font-size:.75rem;margin-bottom:.2rem}
 footer{border-top:1px solid var(--line);padding-block:1.2rem 5rem;font-size:.92rem;color:var(--mute)}

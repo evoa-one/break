@@ -72,10 +72,16 @@ function activity(l, t, act) {
   return shell(l, t, { title: A.title, description: A.description, path: A.slug }, body, { scripts: [act === 'lantern' ? 'lantern' : act === 'tide' ? 'tide' : 'postcard'], json });
 }
 
+// KST date shown on the Privacy page; LEGAL_DATE overrides it.
+const LEGAL_DATE = process.env.LEGAL_DATE || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const linkify = (x) => esc(x).replace(/https?:\/\/[^\s<)]+/g, (u) => `<a href="${u}" rel="noopener noreferrer" target="_blank">${u}</a>`).replace(/([\w.+-]+@[\w.-]+\.\w+)/g, '<a href="mailto:$1">$1</a>');
 function textPage(l, t, key) {
   const P = t[key];
-  const paras = (P.body || [P.pending]).map((x) => `<p>${esc(x)}</p>`).join('');
-  return shell(l, t, { title: P.title, description: P.description, path: key }, `<h1>${esc(P.h1)}</h1><div class="copy">${paras}</div>${key === 'about' ? adBlock() : ''}`);
+  // Locales without a Privacy body show the English one until it is translated.
+  const fallback = key === 'privacy' && !P.body;
+  const items = P.body || (key === 'privacy' ? locales.en.privacy.body : null) || [P.pending];
+  const html = items.map((x) => (x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${linkify(x.replace('{date}', LEGAL_DATE))}</p>`)).join('');
+  return shell(l, t, { title: P.title, description: P.description, path: key }, `<h1>${esc(P.h1)}</h1><div class="copy"${fallback ? ' lang="en"' : ''}>${html}</div>${key === 'about' ? adBlock() : ''}`);
 }
 
 rmSync(OUT, { recursive: true, force: true });

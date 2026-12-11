@@ -22,10 +22,11 @@ const click = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).click(
 
 for (const w of [360, 1280]) {
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: w < 640 ? 740 : 800, deviceScaleFactor: 1, mobile: w < 640 });
-  for (const p of ['/', '/lantern-match/', '/tide-tray/', '/postcard-layers/', '/about/', '/privacy/', '/nope']) {
+  for (const p of ['/', '/lantern-match/', '/tide-tray/', '/postcard-layers/', '/about/', '/privacy/', '/nope', ...['ja','de','ko'].flatMap((l) => ['/', '/lantern-match/', '/tide-tray/', '/postcard-layers/', '/about/', '/privacy/'].map((p) => '/' + l + p))]) {
     await send('Network.clearBrowserCache'); await ev("try{localStorage.clear()}catch{}");
-    await go(p);
+    await go(p); await ev('try{localStorage.clear()}catch{}'); await go(p);
     check(await ev('document.documentElement.scrollWidth <= innerWidth'), `${w} ${p} no horizontal overflow`);
+    for (let i = 0; i < 10 && !(await ev("!!document.getElementById('consent-bar')")); i++) await sleep(150);
     check(await ev("!!document.getElementById('consent-bar')") || p === '/nope', `${w} ${p} consent bar shown`);
     await shot(`${w}${p.replace(/\W/g, '_')}`);
   }
