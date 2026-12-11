@@ -25,7 +25,7 @@ export default {
   "home": {
     "title": "Break: 브라우저에서 즐기는 조용한 놀이",
     "description": "등불 맞추기, 모래판에서 조개껍데기 옮기기, 그림을 겹쳐 엽서 만들기. Break에는 시간제한과 점수가 없어요. 소리는 처음에 꺼져 있어요.",
-    "h1": "잠깐, 조용한 몇 분",
+    "h1": "잠깐 조용히 쉬어 가요",
     "lede": "시간제한도 점수도 없고, 잘못해도 괜찮아요. 하나를 골라 원하는 만큼 즐기고, 그만하고 싶을 때 탭을 닫으세요.",
     "principles": [
       "시간제한과 점수 없음",
@@ -35,7 +35,7 @@ export default {
   },
   "lantern": {
     "slug": "lantern-match",
-    "name": "Lantern Match",
+    "name": "등불 맞추기",
     "summary": "무늬가 있는 등불 덮개 세 개를 돌려 그림자를 윤곽에 맞춰요.",
     "title": "Lantern Match: 등불을 돌려 그림자 맞추기",
     "description": "무늬가 있는 등불 덮개 세 개를 돌려 벽에 비친 빛을 윤곽에 맞춰 보세요. 돌릴 때마다 그림자가 바뀌어요. 시간제한과 점수는 없어요.",
@@ -61,7 +61,7 @@ export default {
   },
   "tide": {
     "slug": "tide-tray",
-    "name": "Tide Tray",
+    "name": "조개껍데기 길 찾기",
     "summary": "작은 물길 조각을 돌려 조개껍데기를 같은 모양의 홈으로 보내요.",
     "title": "Tide Tray: 물길을 돌려 조개껍데기 보내기",
     "description": "작은 판에서 물길 조각을 돌린 뒤, 밀물에 조개껍데기를 실어 보내세요. 모든 조작을 되돌릴 수 있어요. 시간제한과 점수는 없어요.",
@@ -100,7 +100,7 @@ export default {
   },
   "postcard": {
     "slug": "postcard-layers",
-    "name": "Postcard Layers",
+    "name": "겹쳐 만드는 엽서",
     "summary": "그림을 겹쳐 작은 견본과 같은 풍경을 만들어요.",
     "title": "Postcard Layers: 작은 풍경 따라 만들기",
     "description": "다섯 겹의 그림을 하나씩 골라 작은 견본과 같은 엽서를 만들어 보세요. 이미지로 저장할 수 있어요. 시간제한과 점수는 없어요.",
