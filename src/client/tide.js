@@ -7,7 +7,6 @@ const status = document.getElementById('status');
 const tabs = document.getElementById('tabs');
 const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 const KIND = ['scallop', 'spiral', 'clam'];
-const ARROW = ['↑', '→', '↓', '←'];
 const state = BOARDS.map((b) => ({ orient: startOrient(b), undo: [], home: false }));
 let cur = 0, busy = false;
 // Previous shell cells (for the slide) and when each shell first sat in its pocket (to keep the settle phase across redraws).
@@ -26,11 +25,11 @@ function draw(frame) {
     const cell = tile('tcell');
     if (b.rocks.some(([rx, ry]) => rx === x && ry === y)) cell.classList.add('rock');
     const p = b.pockets.find(([px, py]) => px === x && py === y);
-    if (p) { const e = tile(`pocket c${p[2]}`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.pocketLabel, { color: T.colors[p[2]] })); cell.appendChild(e); }
+    if (p) { const e = tile(`pocket c${p[2]}`); e.dataset.kind = KIND[p[2]]; if (frame.some(([sx, sy], k) => sx === x && sy === y && b.shells[k][2] === p[2])) e.dataset.filled = ''; e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.pocketLabel, { color: T.colors[p[2]] })); cell.appendChild(e); }
     const fi = at(x, y);
     if (fi >= 0) {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fin'; btn.disabled = busy;
-      btn.textContent = ARROW[st.orient[fi]];
+      const fa = document.createElement('span'); fa.className = 'fa'; fa.setAttribute('aria-hidden', 'true'); fa.style.transform = `rotate(${(st.orient[fi] - 1) * 90}deg)`; btn.append(fa); btn.dataset.dir = ['up', 'right', 'down', 'left'][st.orient[fi]];
       btn.setAttribute('aria-label', fmt(T.finLabel, { dir: T.dirs[st.orient[fi]] }));
       btn.addEventListener('click', () => turnFin(fi));
       cell.appendChild(btn);

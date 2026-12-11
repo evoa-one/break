@@ -27,6 +27,7 @@ function piece(sheet, kind, x, cls, parent) {
   return n;
 }
 
+const LAN = { true: '/art/break/props/lantern-lit.svg', false: '/art/break/props/lantern-unlit.svg' };
 let set, rows, keeper, touched;
 // Restart a one-shot acting strip even when the same state repeats.
 function act(state) { keeper.dataset.state = 'idle'; void keeper.offsetWidth; keeper.dataset.state = state; }
@@ -65,16 +66,17 @@ function build(level = -1) {
     el('circle', { r: 46, class: 'glow' }, svg);
     const g = el('g', { class: 'sleeve vest' }, svg);
     el('circle', { r: 40, class: 'sleeve-body' }, g);
-    mask.forEach((open, s) => { if (open) el('path', { d: shapePath(set.shapes[i], 30 * Math.cos(ang(s)), 30 * Math.sin(ang(s)), 6.5), class: 'win' }, g); });
+    mask.forEach((open, s) => { if (open) el('image', { href: `/art/break/props/token-${set.shapes[i]}.svg`, x: 30 * Math.cos(ang(s)) - 7.5, y: 30 * Math.sin(ang(s)) - 7.5, width: 15, height: 15, class: 'win' }, g); });
     el('circle', { r: 9, class: 'flame' }, svg);
     lamp.appendChild(svg);
     const pair = document.createElement('div'); pair.className = 'pair'; pair.append(mk(T.turnLeft, '\u2039', -1), mk(T.turnRight, '\u203a', 1));
     const live = document.createElement('span'); live.className = 'sr'; live.setAttribute('role', 'status');
     // Number badge ties each dial to its wall row.
     const nb = document.createElement('span'); nb.className = 'lnum'; nb.setAttribute('aria-hidden', 'true'); nb.textContent = i + 1;
-    col.append(nb, lamp, pair, live);
+    const lan = document.createElement('img'); lan.className = 'lantern'; lan.alt = ''; lan.width = 120; lan.height = 170; lan.dataset.lit = 'false'; lan.src = LAN.false;
+    col.append(nb, lan, lamp, pair, live);
     lamps.appendChild(col);
-    return { row: col, wall, g, lit, live };
+    return { row: col, wall, g, lit, live, lan };
   });
   rows.forEach((_, i) => paint(i, false));
   status.textContent = T.status.start;
@@ -84,6 +86,7 @@ function paint(i, announce) {
   r.g.style.transform = `rotate(${spin[i]}deg)`;
   r.lit.forEach((p, s) => p.classList.toggle('on', !!sh[s]));
   const ok = fits(set, i);
+  r.lan.dataset.lit = String(ok); r.lan.src = LAN[ok];
   r.row.classList.toggle('fits', ok); r.wall.classList.toggle('fits', ok);
   if (announce) r.live.textContent = fmt(ok ? T.rowFits : T.rowOpen, { n: i + 1 });
 }

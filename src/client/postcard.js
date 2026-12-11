@@ -35,10 +35,25 @@ function build(level = -1) {
   ui.tBox.innerHTML = renderScene(target, 't'); label(ui.tBox, target);
   paint(); status.textContent = T.status.start;
 }
+// Ambient actors over the live scene (percent of the 1200x800 box): sun/moon face, reeds, smoke, bird.
+const SKY = [{ f: 'sun', x: 60.6, y: 12.1, w: 22.2 }, { f: 'sun', x: 53.8, y: 38.4, w: 20.9 }, { f: 'moon', x: 64.3, y: 14, w: 18 }];
+function actors(m, solved) {
+  const a = (cls, st, inner = '') => `<div class="${cls}" aria-hidden="true" style="${st}">${inner}</div>`;
+  const img = (n) => `<img src="/art/break/props/${n}.svg" alt="" decoding="async">`;
+  let h = '';
+  const sk = SKY[m[1]];
+  if (sk) h += a('pc-sunmoon', `left:${sk.x}%;top:${sk.y}%;width:${sk.w}%`, img('pc-' + sk.f));
+  if (m[4] === 1) h += a('pc-reeds', 'left:19.5%;top:76%;width:10%', img('pc-reeds')) + a('pc-reeds r2', 'left:74%;top:76%;width:10%', img('pc-reeds'));
+  if (m[4] === 3) h += a('pc-smoke sprite', 'left:46.5%;top:62%;width:5%', '<i></i>');
+  h += a('pc-bird sprite', 'left:8%;top:10%;width:5%', '<i></i>');
+  return `<div class="actors${solved ? ' warm' : ''}">${h}</div>`;
+}
 function label(box, s) { const svg = box.firstChild; svg.setAttribute('aria-label', fmt(T.cardAlt, { state: describe(s) })); }
 function paint() {
   status.classList.remove('err');
   ui.mBox.innerHTML = renderScene(mine, 'm'); label(ui.mBox, mine);
+  const won = done(mine, target);
+  ui.mBox.firstChild.insertAdjacentHTML('beforeend', actors(mine, won));
   const m = matches(mine, target);
   ui.rows.forEach((r, i) => { r.val.textContent = T.variants[i][mine[i]]; r.li.classList.toggle('ok', m[i]); r.tick.textContent = m[i] ? '✓ ' + T.matches : ''; });
   if (done(mine, target)) {

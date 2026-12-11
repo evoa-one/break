@@ -178,9 +178,9 @@ test('tide: reduced motion shortens the run and 6x CPU throttle still finishes',
 test('tide: finger and mouse both turn a fin', async () => {
   for (const opts of [PHONE, DESKTOP]) {
     const { ctx, page } = await open('/tide-tray/', opts);
-    const before = await page.locator('.fin').first().textContent();
+    const before = await page.locator('.fin').first().getAttribute('data-dir');
     if (opts.hasTouch) await page.locator('.fin').first().tap(); else await page.locator('.fin').first().click();
-    assert.notEqual(await page.locator('.fin').first().textContent(), before);
+    assert.notEqual(await page.locator('.fin').first().getAttribute('data-dir'), before);
     assert.equal(await page.$eval('.fin', (e) => getComputedStyle(e).touchAction), 'manipulation');
     await ctx.close();
   }
@@ -195,7 +195,7 @@ test('postcard: 100 rapid arrow taps land on the right variant', async () => {
   const n = await page.$$eval('.layers li:first-child .lval', (e) => e.length);
   assert.equal(n, 1);
   assert.equal(await page.locator('.lval').first().textContent(), v0); // 100 mod 4 === 0
-  assert.equal(await page.locator('.art img').count() % 5, 0);
+  assert.equal(await page.locator('.art .stack > img').count() % 5, 0);
   assert.deepEqual(errors, []); await ctx.close();
 });
 
