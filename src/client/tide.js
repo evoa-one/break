@@ -1,0 +1,69 @@
+import { BOARDS, startOrient, simulate } from './logic/tide.mjs';
+import { tone, bindSoundButton } from './sound.js';
+
+const T = JSON.parse(document.getElementById('i18n').textContent);
+const root = document.getElementById('game');
+const status = document.getElementById('status');
+const tabs = document.getElementById('tabs');
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const ARROW = ['↑', '→', '↓', '←'];
+const state = BOARDS.map((b) => ({ orient: startOrient(b), undo: [], home: false }));
+let cur = 0, busy = false;
+
+function tile(cls, text) { const d = document.createElement('div'); d.className = cls; if (text) d.textContent = text; return d; }
+
+function draw(frame) {
+  const b = BOARDS[cur], st = state[cur];
+  root.replaceChildren();
+  const grid = document.createElement('div'); grid.className = 'tgrid'; grid.style.setProperty('--w', b.w); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', fmt(T.boardLabel, { n: cur + 1 }));
+  const at = (x, y) => b.fins.findIndex((f) => f.x === x && f.y === y);
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    const cell = tile('tcell');
+    if (b.rocks.some(([rx, ry]) => rx === x && ry === y)) cell.classList.add('rock');
+    const p = b.pockets.find(([px, py]) => px === x && py === y);
+    if (p) { const e = tile(`pocket c${p[2]}`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.pocketLabel, { color: T.colors[p[2]] })); cell.appendChild(e); }
+    const fi = at(x, y);
+    if (fi >= 0) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fin'; btn.disabled = busy;
+      btn.textContent = ARROW[st.orient[fi]];
+      btn.setAttribute('aria-label', fmt(T.finLabel, { dir: T.dirs[st.orient[fi]] }));
+      btn.addEventListener('click', () => turnFin(fi));
+      cell.appendChild(btn);
+    }
+    const sh = frame.findIndex(([sx, sy]) => sx === x && sy === y);
+    if (sh >= 0) { const c = b.shells[sh][2]; const e = tile(`shell c${c}`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.shellLabel, { color: T.colors[c] })); cell.appendChild(e); }
+    grid.appendChild(cell);
+  }
+  root.appendChild(grid);
+  tabs.querySelectorAll('button').forEach((t, i) => { t.setAttribute('aria-pressed', String(i === cur)); t.classList.toggle('home', state[i].home); });
+  document.getElementById('undo').disabled = busy || !st.undo.length;
+  document.getElementById('go').disabled = busy;
+  document.getElementById('reset').disabled = busy;
+}
+const rest = () => BOARDS[cur].shells.map(([x, y]) => [x, y]);
+
+function turnFin(i) {
+  const st = state[cur];
+  st.undo.push([...st.orient]); st.orient[i] = (st.orient[i] + 1) % 4; st.home = false;
+  tone(440, 0.15, 0.03); status.textContent = T.status.start; draw(rest());
+}
+async function go() {
+  const st = state[cur], r = simulate(BOARDS[cur], st.orient);
+  busy = true; status.textContent = T.status.running;
+  for (const f of r.frames) { draw(f); tone(262 + Math.random() * 40, 0.2, 0.02); await new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 380)); }
+  busy = false; st.home = r.allHome;
+  status.textContent = r.allHome ? T.status.home : T.status.resting;
+  if (r.allHome) tone(523, 0.9, 0.04);
+  draw(r.frames[r.frames.length - 1]);
+}
+document.getElementById('go').addEventListener('click', go);
+document.getElementById('undo').addEventListener('click', () => { const st = state[cur]; if (st.undo.length) { st.orient = st.undo.pop(); status.textContent = T.status.start; draw(rest()); } });
+document.getElementById('reset').addEventListener('click', () => { state[cur] = { orient: startOrient(BOARDS[cur]), undo: [], home: false }; status.textContent = T.status.start; draw(rest()); });
+BOARDS.forEach((_, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.boardN, { n: i + 1 });
+  b.addEventListener('click', () => { if (busy) return; cur = i; status.textContent = T.status.start; draw(rest()); });
+  tabs.appendChild(b);
+});
+bindSoundButton(document.getElementById('sound'), T.sound);
+status.textContent = T.status.start;
+draw(rest());
