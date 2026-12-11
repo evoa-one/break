@@ -60,7 +60,7 @@ function build(level = -1) {
     lamp.addEventListener('click', () => turn(i, 1));
     const svg = el('svg', { viewBox: '-50 -50 100 100', 'aria-hidden': 'true' });
     el('circle', { r: 46, class: 'glow' }, svg);
-    const g = el('g', { class: 'sleeve' }, svg);
+    const g = el('g', { class: 'sleeve vest' }, svg);
     el('circle', { r: 40, class: 'sleeve-body' }, g);
     mask.forEach((open, s) => { if (open) el('path', { d: shapePath(set.shapes[i], 30 * Math.cos(ang(s)), 30 * Math.sin(ang(s)), 6.5), class: 'win' }, g); });
     el('circle', { r: 9, class: 'flame' }, svg);

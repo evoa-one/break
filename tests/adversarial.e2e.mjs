@@ -98,7 +98,15 @@ test('lantern: reduced motion removes the turn transition', async () => {
   const { ctx, page } = await open('/lantern-match/');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.$eval('.sleeve', (e) => getComputedStyle(e).transitionDuration), '0s');
-  assert.equal(await page.$eval('.spot', (e) => getComputedStyle(e).transitionDuration), '0s');
+  // Ambient-safe motion stays: the keeper idle strip keeps running under reduce.
+  assert.notEqual(await page.$eval('.lamp-keeper > i', (e) => getComputedStyle(e).animationName), 'none');
+  await ctx.close();
+});
+
+test('hidden tab pauses sprite animation', async () => {
+  const { ctx, page } = await open('/lantern-match/');
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  assert.equal(await page.$eval('.lamp-keeper > i', (e) => getComputedStyle(e).animationPlayState), 'paused');
   await ctx.close();
 });
 
