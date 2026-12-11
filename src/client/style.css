@@ -189,3 +189,5 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .actors::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 35%,rgba(240,190,100,.45),rgba(240,190,100,0) 70%);opacity:0;transition:opacity 1.6s ease-out}
 .actors.warm::after{opacity:1}
 @media(prefers-reduced-motion:reduce){.pc-bird{display:none}}
+.actors.still *,.actors.still{animation:none!important}
+.stack .actors img{position:static;inset:auto;height:auto}

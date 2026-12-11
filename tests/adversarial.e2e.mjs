@@ -331,3 +331,11 @@ test('tide shells walk during the run and carry faces at rest', async () => {
   await page.waitForFunction(() => [...document.querySelectorAll('.shell')].some((e) => e.dataset.state === 'walk'), null, { timeout: 3000 });
   await ctx.close();
 });
+
+test('postcard: target shows the same actors, frozen', async () => {
+  const { ctx, page } = await open('/postcard-layers/', PHONE);
+  assert.equal(await page.locator('.card.small .actors .pc-bird').count(), 1);
+  assert.equal(await page.$eval('.card.small .pc-sunmoon', (e) => getComputedStyle(e).animationName), 'none');
+  assert.notEqual(await page.$eval('.card.big .pc-sunmoon', (e) => getComputedStyle(e).animationName), 'none');
+  await ctx.close();
+});
