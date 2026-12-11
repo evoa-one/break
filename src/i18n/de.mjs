@@ -62,14 +62,14 @@ export default {
   "tide": {
     "slug": "tide-tray",
     "name": "Tide Tray",
-    "summary": "Dreh kleine Flossen, um Muscheln in die passenden Mulden zu lenken.",
+    "summary": "Dreh kleine Flossen, um jede Muschel in die Mulde mit derselben Form zu lenken.",
     "title": "Tide Tray: Mit Flossen die Muscheln ins Ziel lenken",
     "description": "Dreh auf kleinen Brettern die Flossen und lass die Flut die Muscheln tragen. Jeder Zug lässt sich rückgängig machen. Ohne Zeitlimit und Punkte.",
     "lede": "Richte die Flossen aus und lass dann die Flut herein. Jede Muschel folgt den Flossen, bis sie liegen bleibt. Kommt eine nicht ans Ziel, bleibt sie einfach liegen und du kannst es erneut versuchen.",
     "how": [
       "Tipp auf eine Flosse, um sie um 90 Grad zu drehen. Der Pfeil zeigt, wohin das Wasser schiebt.",
       "Drück „Flut hereinlassen“. Die Muscheln ziehen Feld für Feld und folgen jeweils der Flosse, auf der sie landen.",
-      "Eine Muschel ist am Ziel, wenn sie in der Mulde ihrer Farbe liegt.",
+      "Eine Muschel ist am Ziel, wenn sie in einer Mulde mit derselben Form liegt.",
       "Mit „Rückgängig“ nimmst du einen Zug zurück. Mit „Brett zurücksetzen“ fängst du von vorne an. Du kannst jederzeit das Brett wechseln."
     ],
     "about": "Beim Ausprobieren geht nichts verloren. Muscheln, die ihr Ziel verfehlen, bleiben liegen, und die Flossen behalten ihre Ausrichtung. Alle Bretter sind lösbar und wurden für diese Website gezeichnet. Die Flossen sind Schaltflächen und lassen sich mit der Tastatur bedienen.",
@@ -87,8 +87,8 @@ export default {
     "shellLabel": "Muschel: {color}",
     "pocketLabel": "Mulde: {color}",
     "colors": [
-      "korallfarben",
-      "blau"
+      "Kammmuschelform",
+      "Spiralform"
     ],
     "status": {
       "start": "Dreh die Flossen und lass dann die Flut herein.",
@@ -162,10 +162,11 @@ export default {
     "status": {
       "start": "Wechsle die Motive der Ebenen, bis sie zur kleinen Vorlage passen.",
       "done": "Die Postkarte entspricht der Vorlage.",
-      "saveFail": "Das Bild konnte nicht gespeichert werden. Drücke noch einmal auf Speichern."
+      "saveFail": "Das Bild konnte nicht gespeichert werden."
     },
     "cardAlt": "Postkarte: {state}",
-    "sceneN": "Szene {n}"
+    "sceneN": "Szene {n}",
+    "retry": "Erneut versuchen"
   },
   "about": {
     "title": "Über Break",

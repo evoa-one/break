@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200" role="img" aria-label="Lantern Match thumbnail: two glowing paper lanterns on a warm wall">
+  <defs>
+    <radialGradient id="tl-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F3D9A3" stop-opacity="0.8"/><stop offset="100%" stop-color="#E8B763" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tl-room" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#EFE3C7" stop-opacity="0.9"/><stop offset="100%" stop-color="#D8C8A6" stop-opacity="0"/></radialGradient>
+    <filter id="tlc" x="-40%" y="-30%" width="180%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#2E2A24" flood-opacity="0.16"/></filter>
+  </defs>
+  <rect width="300" height="200" fill="#E6D9BE"/>
+  <rect width="300" height="200" fill="url(#tl-room)"/>
+  <g transform="translate(108,-6)">
+    <rect x="-1" y="0" width="2" height="54" fill="#6B6350"/>
+    <circle cx="0" cy="96" r="60" fill="url(#tl-glow)"/>
+    <g filter="url(#tlc)"><path d="M-30,96 q0,-46 30,-54 q30,8 30,54 q0,44 -30,52 q-30,-8 -30,-52 z" fill="#F0C06A"/>
+    <g stroke="#CE9A45" stroke-width="2.4" opacity="0.6"><line x1="-15" y1="52" x2="-15" y2="140"/><line x1="0" y1="46" x2="0" y2="146"/><line x1="15" y1="52" x2="15" y2="140"/></g>
+    <path d="M-7,150 l2,13 M0,150 l0,16 M7,150 l-2,13" stroke="#C77F57" stroke-width="2"/></g>
+  </g>
+  <g transform="translate(196,24)">
+    <rect x="-1" y="0" width="2" height="40" fill="#6B6350"/>
+    <circle cx="0" cy="78" r="50" fill="url(#tl-glow)"/>
+    <g filter="url(#tlc)"><path d="M-26,78 q0,-40 26,-46 q26,6 26,46 q0,38 -26,46 q-26,-8 -26,-46 z" fill="#E8B763"/>
+    <g stroke="#B9704F" stroke-width="2" opacity="0.5" fill="none"><path d="M-18,78 l18,-18 l18,18 l-18,18 z"/></g>
+    <path d="M-6,124 l2,11 M0,124 l0,14 M6,124 l-2,11" stroke="#C77F57" stroke-width="1.8"/></g>
+  </g>
+</svg>

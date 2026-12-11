@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Tide Tray rock cell: a sand cell holding a rock">
+  <defs>
+    <radialGradient id="tcr-sand" cx="42%" cy="38%" r="72%"><stop offset="0%" stop-color="#EBDFC4"/><stop offset="100%" stop-color="#DCCBA4"/></radialGradient>
+    <filter id="tcr-grain" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
+    <filter id="tcr-cut" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#2E2A24" flood-opacity="0.18"/></filter>
+  </defs>
+  <rect x="6" y="6" width="188" height="188" rx="18" fill="url(#tcr-sand)"/>
+  <g stroke="#CBB68C" stroke-width="2" fill="none" opacity="0.55"><path d="M18,66 q82,-10 164,0"/><path d="M18,134 q82,8 164,0"/></g>
+  <rect x="6" y="6" width="188" height="188" rx="18" filter="url(#tcr-grain)" opacity="0.6" fill="#DCCBA4" style="mix-blend-mode:multiply"/>
+  <!-- the rock -->
+  <g transform="translate(100,104)" filter="url(#tcr-cut)">
+    <ellipse cx="0" cy="30" rx="52" ry="12" fill="#2E2A24" opacity="0.12"/>
+    <path d="M-48,22 C-54,-8 -30,-34 0,-34 C34,-34 54,-6 48,22 C20,34 -22,34 -48,22 Z" fill="#A9A694"/>
+    <path d="M-30,-6 C-20,-22 0,-26 14,-20 C-2,-16 -18,-12 -30,-6 Z" fill="#C4C1B0" opacity="0.6"/>
+    <ellipse cx="-14" cy="-12" rx="9" ry="5" fill="#FFFFFF" opacity="0.3"/>
+  </g>
+  <rect x="6" y="6" width="188" height="188" rx="18" fill="none" stroke="#C9B894" stroke-width="1" opacity="0.5"/>
+</svg>

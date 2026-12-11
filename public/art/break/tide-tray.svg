@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="A shallow sand tray seen from slightly above with raked grooves and small glazed shells">
+  <defs>
+    <filter id="sgrain" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="9" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+      <feBlend in="SourceGraphic" in2="gi" mode="multiply"/>
+    </filter>
+    <filter id="trayin" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#8A7A55" flood-opacity="0.5"/>
+    </filter>
+    <radialGradient id="sand" cx="46%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#EBDFC4"/>
+      <stop offset="100%" stop-color="#DCCBA4"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="#F3ECDD"/>
+
+  <!-- tray rim: warm wood, soft cast -->
+  <g>
+    <rect x="120" y="120" width="960" height="560" rx="54" fill="#C19A63"/>
+    <rect x="132" y="132" width="936" height="536" rx="46" fill="#B9704F" opacity="0.35"/>
+  </g>
+  <!-- sand inside, inset shadow for depth -->
+  <g filter="url(#trayin)">
+    <rect x="150" y="150" width="900" height="500" rx="40" fill="url(#sand)"/>
+  </g>
+  <!-- raked grooves: calm parallel curves -->
+  <g stroke="#CBB68C" stroke-width="2.5" fill="none" opacity="0.65" clip-path="url(#c)">
+    <path d="M170,230 q300,-40 860,0"/>
+    <path d="M170,270 q300,-40 860,0"/>
+    <path d="M170,310 q300,-40 860,0"/>
+    <path d="M170,350 q300,-30 860,0"/>
+    <path d="M170,390 q300,-20 860,0"/>
+    <path d="M170,430 q300,-10 860,0"/>
+    <path d="M170,470 q300,0 860,0"/>
+    <path d="M170,510 q300,10 860,0"/>
+    <path d="M170,550 q300,20 860,0"/>
+    <path d="M170,590 q300,24 860,0"/>
+  </g>
+  <clipPath id="c"><rect x="150" y="150" width="900" height="500" rx="40"/></clipPath>
+  <!-- sand grain over the tray -->
+  <rect x="150" y="150" width="900" height="500" rx="40" filter="url(#sgrain)" opacity="0.6" fill="#DCCBA4" style="mix-blend-mode:multiply"/>
+
+  <!-- glazed shells -->
+  <!-- scallop -->
+  <g transform="translate(360,340) rotate(-12)">
+    <ellipse cx="0" cy="34" rx="70" ry="16" fill="#2E2A24" opacity="0.1"/>
+    <path d="M0,36 C-60,36 -66,-18 -34,-30 C-18,-38 18,-38 34,-30 C66,-18 60,36 0,36 Z" fill="#E7C9A0"/>
+    <g stroke="#C79E6E" stroke-width="2" opacity="0.7"><path d="M0,34 L0,-32"/><path d="M0,34 L-22,-26"/><path d="M0,34 L22,-26"/><path d="M0,34 L-42,-14"/><path d="M0,34 L42,-14"/></g>
+    <path d="M-20,-24 C-6,-30 14,-30 24,-22 C10,-20 -8,-20 -20,-24 Z" fill="url(#sheen)"/>
+  </g>
+  <!-- spiral shell -->
+  <g transform="translate(760,440) rotate(8)">
+    <ellipse cx="0" cy="40" rx="56" ry="14" fill="#2E2A24" opacity="0.1"/>
+    <path d="M-10,40 C-56,34 -56,-30 -4,-34 C44,-36 50,22 16,28 C-10,32 -12,-6 8,-10 C24,-12 24,12 8,12" fill="none" stroke="#D8A885" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-10,40 C-56,34 -56,-30 -4,-34 C44,-36 50,22 16,28" fill="none" stroke="url(#sheen)" stroke-width="4"/>
+  </g>
+  <!-- small clam -->
+  <g transform="translate(600,560) rotate(-4)">
+    <ellipse cx="0" cy="22" rx="44" ry="11" fill="#2E2A24" opacity="0.1"/>
+    <path d="M-40,20 C-36,-18 36,-18 40,20 C14,28 -14,28 -40,20 Z" fill="#B9977B"/>
+    <g stroke="#9A7A5E" stroke-width="1.6" opacity="0.7"><path d="M0,22 L-26,-6"/><path d="M0,22 L0,-10"/><path d="M0,22 L26,-6"/></g>
+    <path d="M-24,-8 C-6,-14 14,-12 22,-4 C4,-4 -12,-4 -24,-8 Z" fill="url(#sheen)"/>
+  </g>
+  <!-- tiny pebble -->
+  <g transform="translate(470,500)">
+    <ellipse cx="0" cy="8" rx="20" ry="6" fill="#2E2A24" opacity="0.1"/>
+    <ellipse cx="0" cy="0" rx="18" ry="13" fill="#A9A694"/>
+    <ellipse cx="-5" cy="-4" rx="7" ry="4" fill="#FFFFFF" opacity="0.4"/>
+  </g>
+</svg>

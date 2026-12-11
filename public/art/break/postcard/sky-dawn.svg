@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Postcard sky: dawn">
+  <defs><filter id="gr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter></defs>
+  <rect width="1200" height="800" fill="#F1E7D7"/>
+  <rect x="0" y="250" width="1200" height="120" fill="#F2DAC9"/>
+  <rect x="0" y="360" width="1200" height="110" fill="#F3C9B0"/>
+  
+</svg>

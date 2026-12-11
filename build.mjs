@@ -1,7 +1,6 @@
 // Zero-dependency static build for break.evoa.one. Env: SITE_URL, BREAK_PREVIEW, GA4_ID, CF_WEB_ANALYTICS_TOKEN, ADSENSE_SLOT_ID.
 import { mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderScene } from './src/client/logic/scene.mjs';
 
 const OUT = process.env.OUT_DIR || 'dist';
 const SITE = (process.env.SITE_URL || 'https://break.evoa.one').replace(/\/$/, '');
@@ -20,24 +19,22 @@ for (const l of ORDER) if (existsSync(`src/i18n/${l}.mjs`)) locales[l] = (await 
 const base = (l) => (l === 'en' ? '' : `/${l}`);
 const url = (l, p = '') => `${base(l)}/${p ? p + '/' : ''}`;
 
-function thumb(act) {
-  if (act === 'lantern') return `<svg class="thumb" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="200" fill="#2a3050"/>${[75, 150, 225].map((x, i) => `<circle cx="${x}" cy="82" r="30" fill="#3d4467" stroke="#6a739f" stroke-width="2"/><circle cx="${x}" cy="82" r="8" fill="#fbe6ae"/>${[0, 1, 2, 3].map((k) => `<circle cx="${x + 22 * Math.cos(k * 1.7 + i)}" cy="${82 + 22 * Math.sin(k * 1.7 + i)}" r="4.5" fill="#f6d58c"/>`).join('')}<path d="M${x - 14} 160h28" stroke="${i === 1 ? '#e9a64a' : '#8f98c4'}" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>`).join('')}</svg>`;
-  if (act === 'tide') return `<svg class="thumb" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="200" fill="#c8dbe0"/>${[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${24 + c * 50}" y="${20 + r * 40}" width="44" height="34" rx="6" fill="#e9dfc4"/>`).join('')).join('')}<g fill="none" stroke="#7fa3ad" stroke-width="3" stroke-linecap="round"><path d="M40 37h22m-6-6 6 6-6 6"/><path d="M90 37h22m-6-6 6 6-6 6"/><path d="M140 50v22m-6-6 6 6 6-6"/></g><circle cx="45" cy="37" r="9" fill="#e0765f"/><circle cx="244" cy="117" r="10" fill="none" stroke="#e0765f" stroke-width="3" stroke-dasharray="4 3"/></svg>`;
-  return renderScene([2, 0, 1, 1, 3], 'th').replace('<svg ', '<svg class="thumb" aria-hidden="true" ').replace(' role="img"', '');
-}
+const ART = '/art/break/';
+const thumb = (act) => `<img class="thumb" src="${ART}thumb-${{ lantern: 'lantern', tide: 'tide', postcard: 'postcard' }[act]}.svg" width="300" height="200" alt="" loading="lazy">`;
+const SCENE = { lantern: 'lantern-scene', tide: 'tide-tray', postcard: 'postcard-dusk' };
 
 // Auto ads loader (same as the hub): CMP-driven, no Accept gate; omitted on previews and on play pages.
 const AUTO_ADS = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>`;
 function head(l, t, { title, description, path, noindex, noAds }) {
   const alts = Object.keys(locales).length > 1 ? Object.keys(locales).map((x) => `<link rel="alternate" hreflang="${locales[x].hreflang}" href="${SITE}${url(x, path)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}">` : '';
-  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">${PREVIEW || noAds ? '' : AUTO_ADS}</head>`;
+  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><meta property="og:image" content="${SITE}/og/break.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/style.css">${PREVIEW || noAds ? '' : AUTO_ADS}</head>`;
 }
 
 function shell(l, t, meta, body, { scripts = [], json = '' } = {}) {
   const nav = [['', t.site.home], ['about', t.site.about], ['privacy', t.site.privacy]];
   const langs = Object.keys(locales).length > 1 ? `<p class="langs">${t.site.language}: ${Object.keys(locales).map((x) => `<a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a>`).join(' · ')}</p>` : '';
   const ks = Object.keys(locales);
-  const langMenu = ks.length > 1 ? `<div class="lang" data-lang><button type="button" class="langbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="${esc(t.site.language)}: ${esc(t.name)}"><span aria-hidden="true">${esc(t.name)}</span></button><ul id="lang-menu" hidden>${ks.map((x) => `<li><a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a></li>`).join('')}</ul></div>` : '';
+  const langMenu = ks.length > 1 ? `<div class="lang" data-lang><button type="button" class="langbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="${esc(t.site.language)}: ${esc(t.name)}"><svg class="ico" aria-hidden="true" width="20" height="20"><use href="/art/break/icons.svg#icon-globe"/></svg><span aria-hidden="true">${esc(t.name)}</span></button><ul id="lang-menu" hidden>${ks.map((x) => `<li><a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a></li>`).join('')}</ul></div>` : '';
   const c = t.consent;
   return `${head(l, t, meta)}<body data-ga4="${esc(GA4)}" data-cwa="${esc(CWA)}"><a class="skip" href="#main">${t.site.skip}</a>
 <header class="top"><a class="brand" href="${url(l)}">${t.site.title}</a><nav aria-label="${t.site.title}"><ul>${ACTS.map((a) => `<li><a href="${url(l, t[a].slug)}"${meta.path === t[a].slug ? ' aria-current="page"' : ''}>${esc(t[a].name)}</a></li>`).join('')}</ul></nav>${langMenu}</header>
@@ -53,8 +50,8 @@ const list = (a) => `<ol>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
 
 function home(l, t) {
   const h = t.home;
-  return shell(l, t, { title: h.title, description: h.description, path: '' }, `<section class="hero"><h1>${esc(h.h1)}</h1><p class="lede">${esc(h.lede)}</p><ul class="principles">${h.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section><div class="banner" aria-hidden="true"></div>
-<ul class="tiles">${ACTS.map((a) => `<li class="tile">${thumb(a)}<div class="txt"><h2>${esc(t[a].name)}</h2><p>${esc(t[a].summary)}</p><a class="go" href="${url(l, t[a].slug)}">${esc(t.site.play)}<span class="sr">: ${esc(t[a].name)}</span></a></div></li>`).join('')}</ul><div class="scene" aria-hidden="true"></div>${adBlock()}`);
+  return shell(l, t, { title: h.title, description: h.description, path: '' }, `<section class="hero"><div class="herotxt"><h1>${esc(h.h1)}</h1><p class="lede">${esc(h.lede)}</p><ul class="principles">${h.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div><img class="heroart" src="${ART}postcard-dusk.svg" width="1200" height="800" alt=""></section>
+<ul class="tiles">${ACTS.map((a) => `<li class="tile">${thumb(a)}<div class="txt"><h2>${esc(t[a].name)}</h2><p>${esc(t[a].summary)}</p><a class="go" href="${url(l, t[a].slug)}">${esc(t.site.play)}<span class="sr">: ${esc(t[a].name)}</span></a></div></li>`).join('')}</ul>${adBlock()}`);
 }
 
 function stageFor(act, t) {
@@ -73,7 +70,7 @@ function activity(l, t, act) {
   const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: A.name, description: A.description, url: `${SITE}${url(l, A.slug)}`, inLanguage: t.hreflang, applicationCategory: 'GameApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: { '@type': 'Organization', name: 'A&B Network', url: 'https://anb-network.com' } };
   const json = `<script type="application/json" id="i18n">${JSON.stringify(clientT).replace(/</g, '\\u003c')}</script><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   const others = ACTS.filter((a) => a !== act).map((a) => `<li><a href="${url(l, t[a].slug)}">${esc(t[a].name)}</a></li>`).join('');
-  const body = `<a class="crumb" href="${url(l)}">&larr; ${esc(t.site.back)}</a><h1>${esc(A.name)}</h1><p class="lede">${esc(A.lede)}</p>${stageFor(act, t)}
+  const body = `<a class="crumb" href="${url(l)}">&larr; ${esc(t.site.back)}</a><div class="intro"><div><h1>${esc(A.name)}</h1><p class="lede">${esc(A.lede)}</p></div><img class="introart" src="${ART}${SCENE[act]}.svg" width="1200" height="800" alt=""></div>${stageFor(act, t)}
 <section class="copy" aria-labelledby="how"><h2 id="how">${esc(t.site.howTitle)}</h2>${list(A.how)}<h2>${esc(t.site.aboutTitle)}</h2><p>${esc(A.about)}</p><h2>${esc(t.site.moreTitle)}</h2><ul>${others}</ul></section>`;
   return shell(l, t, { title: A.title, description: A.description, path: A.slug, noAds: true }, body, { scripts: [act === 'lantern' ? 'lantern' : act === 'tide' ? 'tide' : 'postcard'], json });
 }

@@ -1,5 +1,5 @@
 import { newScene, SCENES, matches, done, step } from './logic/postcard.mjs';
-import { renderScene } from './logic/scene.mjs';
+import { renderScene, layerUrls } from './logic/scene.mjs';
 import { tone, bindSoundButton } from './sound.js';
 
 const T = JSON.parse(document.getElementById('i18n').textContent);
@@ -37,6 +37,7 @@ function build(level = -1) {
 }
 function label(box, s) { const svg = box.firstChild; svg.setAttribute('aria-label', fmt(T.cardAlt, { state: describe(s) })); }
 function paint() {
+  status.classList.remove('err');
   ui.mBox.innerHTML = renderScene(mine, 'm'); label(ui.mBox, mine);
   const m = matches(mine, target);
   ui.rows.forEach((r, i) => { r.val.textContent = T.variants[i][mine[i]]; r.li.classList.toggle('ok', m[i]); r.tick.textContent = m[i] ? '✓ ' + T.matches : ''; });
@@ -45,15 +46,20 @@ function paint() {
     if (cur >= 0) { finished[cur] = true; tabs.children[cur].classList.add('home'); }
   } else status.textContent = T.status.start;
 }
+function fail() {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'retry';
+  b.innerHTML = '<svg class="ico" aria-hidden="true" width="18" height="18"><use href="/art/break/icons.svg#icon-retry"/></svg>';
+  b.append(T.retry); b.addEventListener('click', save);
+  status.classList.add('err'); status.replaceChildren(T.status.saveFail + ' ', b); b.focus();
+}
 function save() {
-  const svg = renderScene(mine, 'x'), img = new Image();
-  img.onload = () => {
+  status.classList.remove('err');
+  const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+  Promise.all(layerUrls(mine).map(load)).then((imgs) => {
     const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
-    c.getContext('2d').drawImage(img, 0, 0, 1200, 800);
-    c.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
-  };
-  img.onerror = () => { status.textContent = T.status.saveFail; };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const g = c.getContext('2d'); imgs.forEach((im) => g.drawImage(im, 0, 0, 1200, 800));
+    c.toBlob((blob) => { if (!blob) return fail(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  }, fail);
 }
 SCENES.forEach((_, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.sceneN, { n: i + 1 });

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Postcard light: sun">
+  <defs><radialGradient id="h" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F3D9A3" stop-opacity="0.9"/><stop offset="55%" stop-color="#E8B763" stop-opacity="0.38"/><stop offset="100%" stop-color="#E8B763" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="860" cy="230" r="250" fill="url(#h)"/>
+  <circle cx="860" cy="230" r="70" fill="#F2CE86"/>
+</svg>
