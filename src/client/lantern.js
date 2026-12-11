@@ -28,6 +28,8 @@ function piece(sheet, kind, x, cls, parent) {
 }
 
 let set, rows;
+// Cumulative sleeve angle per row, so a wrap from the last step to the first never spins back.
+let spin;
 function build(level = -1) {
   cur = level;
   set = level >= 0 ? fromLevel(level) : newSet();
@@ -36,6 +38,7 @@ function build(level = -1) {
   const wallBox = document.createElement('div'); wallBox.className = 'wall';
   const lamps = document.createElement('div'); lamps.className = 'lamps';
   root.append(wallBox, lamps);
+  spin = set.turns.map((t) => t * 45);
   rows = set.masks.map((mask, i) => {
     // Wall row: faint outline of the target, lit spots for the current windows.
     const wall = el('svg', { viewBox: '0 0 190 40', class: 'wallrow', 'aria-hidden': 'true' });
@@ -71,13 +74,14 @@ function build(level = -1) {
 }
 function paint(i, announce) {
   const r = rows[i], sh = shadow(set.masks[i], set.turns[i]);
-  r.g.style.transform = `rotate(${set.turns[i] * 45}deg)`;
+  r.g.style.transform = `rotate(${spin[i]}deg)`;
   r.lit.forEach((p, s) => p.classList.toggle('on', !!sh[s]));
   const ok = fits(set, i);
   r.row.classList.toggle('fits', ok); r.wall.classList.toggle('fits', ok);
   if (announce) r.live.textContent = fmt(ok ? T.rowFits : T.rowOpen, { n: i + 1 });
 }
 function turn(i, d) {
+  spin[i] += d * 45;
   set.turns[i] = (set.turns[i] + d + SLOTS) % SLOTS;
   paint(i, true);
   tone(fits(set, i) ? 523 : 330, 0.35);

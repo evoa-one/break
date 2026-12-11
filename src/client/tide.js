@@ -51,12 +51,14 @@ function turnFin(i) {
 }
 async function go() {
   const st = state[cur], r = simulate(BOARDS[cur], st.orient);
+  const goBtn = document.getElementById('go'), refocus = document.activeElement === goBtn;
   busy = true; status.textContent = T.status.running;
   for (const f of r.frames) { draw(f); tone(262 + Math.random() * 40, 0.2, 0.02); await new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 380)); }
   busy = false; st.home = r.allHome;
   status.textContent = r.allHome ? T.status.home : T.status.resting;
   if (r.allHome) tone(523, 0.9, 0.04);
   draw(r.frames[r.frames.length - 1]);
+  if (refocus) goBtn.focus({ preventScroll: true });
 }
 document.getElementById('go').addEventListener('click', go);
 document.getElementById('undo').addEventListener('click', () => { const st = state[cur]; if (st.undo.length) { st.orient = st.undo.pop(); st.home = false; status.textContent = T.status.start; draw(rest()); } });
