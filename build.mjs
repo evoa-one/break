@@ -1,0 +1,109 @@
+// Zero-dependency static build for break.evoa.one. Env: SITE_URL, BREAK_PREVIEW, GA4_ID, CF_WEB_ANALYTICS_TOKEN, ADSENSE_SLOT_ID.
+import { mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderScene } from './src/client/logic/scene.mjs';
+
+const OUT = process.env.OUT_DIR || 'dist';
+const SITE = (process.env.SITE_URL || 'https://break.evoa.one').replace(/\/$/, '');
+const PREVIEW = process.env.BREAK_PREVIEW === '1';
+const GA4 = process.env.GA4_ID || '';
+const CWA = process.env.CF_WEB_ANALYTICS_TOKEN || '';
+const SLOT = /^\d{6,12}$/.test(process.env.ADSENSE_SLOT_ID || '') ? process.env.ADSENSE_SLOT_ID : '';
+const CLIENT = 'ca-pub-2159344226108747';
+const ORDER = ['en', 'ja', 'de', 'ko'];
+const ACTS = ['lantern', 'tide', 'postcard'];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
+const locales = {};
+for (const l of ORDER) if (existsSync(`src/i18n/${l}.mjs`)) locales[l] = (await import(`./src/i18n/${l}.mjs`)).default;
+const base = (l) => (l === 'en' ? '' : `/${l}`);
+const url = (l, p = '') => `${base(l)}/${p ? p + '/' : ''}`;
+
+function thumb(act) {
+  if (act === 'lantern') return `<svg class="thumb" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="200" fill="#2a3050"/>${[75, 150, 225].map((x, i) => `<circle cx="${x}" cy="82" r="30" fill="#3d4467" stroke="#6a739f" stroke-width="2"/><circle cx="${x}" cy="82" r="8" fill="#fbe6ae"/>${[0, 1, 2, 3].map((k) => `<circle cx="${x + 22 * Math.cos(k * 1.7 + i)}" cy="${82 + 22 * Math.sin(k * 1.7 + i)}" r="4.5" fill="#f6d58c"/>`).join('')}<path d="M${x - 14} 160h28" stroke="${i === 1 ? '#e9a64a' : '#8f98c4'}" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>`).join('')}</svg>`;
+  if (act === 'tide') return `<svg class="thumb" viewBox="0 0 300 200" aria-hidden="true"><rect width="300" height="200" fill="#c8dbe0"/>${[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${24 + c * 50}" y="${20 + r * 40}" width="44" height="34" rx="6" fill="#e9dfc4"/>`).join('')).join('')}<g fill="none" stroke="#7fa3ad" stroke-width="3" stroke-linecap="round"><path d="M40 37h22m-6-6 6 6-6 6"/><path d="M90 37h22m-6-6 6 6-6 6"/><path d="M140 50v22m-6-6 6 6 6-6"/></g><circle cx="45" cy="37" r="9" fill="#e0765f"/><circle cx="244" cy="117" r="10" fill="none" stroke="#e0765f" stroke-width="3" stroke-dasharray="4 3"/></svg>`;
+  return renderScene([2, 0, 1, 1, 3], 'th').replace('<svg ', '<svg class="thumb" aria-hidden="true" ').replace(' role="img"', '');
+}
+
+function head(l, t, { title, description, path, noindex }) {
+  const alts = Object.keys(locales).length > 1 ? Object.keys(locales).map((x) => `<link rel="alternate" hreflang="${locales[x].hreflang}" href="${SITE}${url(x, path)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}">` : '';
+  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"></head>`;
+}
+
+function shell(l, t, meta, body, { scripts = [], json = '' } = {}) {
+  const nav = [['', t.site.home], ['about', t.site.about], ['privacy', t.site.privacy]];
+  const langs = Object.keys(locales).length > 1 ? `<p class="langs">${t.site.language}: ${Object.keys(locales).map((x) => `<a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a>`).join(' · ')}</p>` : '';
+  const c = t.consent;
+  return `${head(l, t, meta)}<body data-ga4="${esc(GA4)}" data-cwa="${esc(CWA)}"><a class="skip" href="#main">${t.site.skip}</a>
+<header class="top"><a class="brand" href="${url(l)}">${t.site.title}</a><nav aria-label="${t.site.title}"><ul>${ACTS.map((a) => `<li><a href="${url(l, t[a].slug)}"${meta.path === t[a].slug ? ' aria-current="page"' : ''}>${esc(t[a].name)}</a></li>`).join('')}</ul></nav></header>
+<main id="main">${body}</main>
+<footer><nav aria-label="${t.site.about}"><ul>${nav.map(([p, n]) => `<li><a href="${url(l, p)}"${meta.path === p ? ' aria-current="page"' : ''}>${esc(n)}</a></li>`).join('')}<li><button type="button" class="linkbtn" id="consent-change">${esc(c.change)}</button></li></ul></nav>${langs}
+<p>${esc(t.footer.operator)} · ${esc(t.footer.partOf)}</p><p>${esc(t.footer.promo)}: <a href="https://anb-network.com" rel="noopener">${esc(t.footer.promoLink)}</a></p><p>${esc(t.footer.copyright)}</p></footer>
+<script type="application/json" id="consent-i18n">${JSON.stringify({ text: c.text, accept: c.accept, decline: c.decline, privacyLink: c.privacyLink, change: c.change, privacyHref: url(l, 'privacy') })}</script>${json}
+<script type="module" src="/assets/consent.js"></script>${scripts.map((s) => `<script type="module" src="/assets/${s}.js"></script>`).join('')}</body></html>`;
+}
+
+const adBlock = () => (SLOT ? `<div class="ad" aria-hidden="false"><ins class="adsbygoogle" style="display:block" data-ad-client="${CLIENT}" data-ad-slot="${SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins></div><script type="module" src="/assets/ads.js"></script>` : '');
+const list = (a) => `<ol>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+
+function home(l, t) {
+  const h = t.home;
+  return shell(l, t, { title: h.title, description: h.description, path: '' }, `<h1>${esc(h.h1)}</h1><p class="lede">${esc(h.lede)}</p><ul class="principles">${h.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+<ul class="tiles">${ACTS.map((a) => `<li class="tile">${thumb(a)}<div class="txt"><h2>${esc(t[a].name)}</h2><p>${esc(t[a].summary)}</p><a class="go" href="${url(l, t[a].slug)}">${esc(t.site.play)}<span class="sr">: ${esc(t[a].name)}</span></a></div></li>`).join('')}</ul>${adBlock()}`);
+}
+
+function stageFor(act, t) {
+  const A = t[act], s = t.site;
+  const sound = `<button type="button" id="sound" aria-pressed="false">${esc(s.soundOff)}</button>`;
+  if (act === 'lantern') return `<div class="stage"><div id="game" class="lgame" role="group" aria-label="${esc(A.wallLabel)}"></div><div class="toolbar"><button type="button" id="again" class="primary">${esc(s.newBoard)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+  if (act === 'tide') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game"></div><div class="toolbar"><button type="button" id="go" class="primary">${esc(A.letIn)}</button><button type="button" id="undo">${esc(A.undo)}</button><button type="button" id="reset">${esc(A.reset)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+  return `<div class="stage"><div id="game"></div><div class="toolbar"><button type="button" id="again">${esc(A.newScene)}</button><button type="button" id="save" class="primary">${esc(A.save)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+}
+
+function activity(l, t, act) {
+  const A = t[act];
+  const clientT = { ...A, sound: { on: t.site.soundOn, off: t.site.soundOff } };
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: A.name, description: A.description, url: `${SITE}${url(l, A.slug)}`, inLanguage: t.hreflang, applicationCategory: 'GameApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: { '@type': 'Organization', name: 'A&B Network', url: 'https://anb-network.com' } };
+  const json = `<script type="application/json" id="i18n">${JSON.stringify(clientT).replace(/</g, '\\u003c')}</script><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  const others = ACTS.filter((a) => a !== act).map((a) => `<li><a href="${url(l, t[a].slug)}">${esc(t[a].name)}</a></li>`).join('');
+  const body = `<a class="crumb" href="${url(l)}">&larr; ${esc(t.site.back)}</a><h1>${esc(A.name)}</h1><p class="lede">${esc(A.lede)}</p>${stageFor(act, t)}
+<section class="copy" aria-labelledby="how"><h2 id="how">${esc(t.site.howTitle)}</h2>${list(A.how)}<h2>${esc(t.site.aboutTitle)}</h2><p>${esc(A.about)}</p><h2>${esc(t.site.moreTitle)}</h2><ul>${others}</ul></section>${adBlock()}`;
+  return shell(l, t, { title: A.title, description: A.description, path: A.slug }, body, { scripts: [act === 'lantern' ? 'lantern' : act === 'tide' ? 'tide' : 'postcard'], json });
+}
+
+// KST date shown on the Privacy page; LEGAL_DATE overrides it.
+const LEGAL_DATE = process.env.LEGAL_DATE || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const linkify = (x) => esc(x).replace(/https?:\/\/[^\s<)]+/g, (u) => `<a href="${u}" rel="noopener noreferrer" target="_blank">${u}</a>`).replace(/([\w.+-]+@[\w.-]+\.\w+)/g, '<a href="mailto:$1">$1</a>');
+function textPage(l, t, key) {
+  const P = t[key];
+  // Locales without a Privacy body show the English one until it is translated.
+  const fallback = key === 'privacy' && !P.body;
+  const items = P.body || (key === 'privacy' ? locales.en.privacy.body : null) || [P.pending];
+  const html = items.map((x) => (x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${linkify(x.replace('{date}', LEGAL_DATE))}</p>`)).join('');
+  return shell(l, t, { title: P.title, description: P.description, path: key }, `<h1>${esc(P.h1)}</h1><div class="copy"${fallback ? ' lang="en"' : ''}>${html}</div>${key === 'about' ? adBlock() : ''}`);
+}
+
+rmSync(OUT, { recursive: true, force: true });
+const put = (p, c) => { const f = join(OUT, p); mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, c); };
+const urls = [];
+for (const [l, t] of Object.entries(locales)) {
+  const pages = [['', home(l, t)], ...ACTS.map((a) => [t[a].slug, activity(l, t, a)]), ['about', textPage(l, t, 'about')], ['privacy', textPage(l, t, 'privacy')]];
+  for (const [p, html] of pages) { put(join(base(l).slice(1), p, 'index.html'), html); urls.push(`${SITE}${url(l, p)}`); }
+}
+const en = locales.en;
+put('404.html', `${head('en', en, { title: en.notFound.title, description: en.notFound.body, path: '', noindex: true })}<body><main style="max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>${esc(en.notFound.title)}</h1><p>${esc(en.notFound.body)}</p><p><a href="/">${esc(en.site.home)}</a></p></main></body></html>`);
+
+cpSync('src/client', join(OUT, 'assets'), { recursive: true });
+for (const f of readdirSync('public')) cpSync(join('public', f), join(OUT, f));
+
+
+// robots: previews block everything; production uses the EVOA policy (search and answer crawlers in, training crawlers out).
+const robots = PREVIEW ? 'User-agent: *\nDisallow: /\n' : readFileSync('src/robots.production.txt', 'utf8').replace('{{SITE}}', SITE);
+put('robots.txt', robots);
+put('llms.txt', `# break.evoa.one\n\n> Quiet browser activities to unwind (A&B Network)\n\nBreak is a small set of calm activities that run in the browser: Lantern Match, Tide Tray and Postcard Layers. There are no timers, scores, accounts or sign-ups, and sound is off until you turn it on.\n\n## Pages\n\n${ACTS.map((a) => `- [${en[a].name}](${SITE}${url('en', en[a].slug)}): ${en[a].summary}`).join('\n')}\n- [About](${SITE}/about/): who runs the site and how it is paid for\n- [Privacy](${SITE}/privacy/): privacy information\n\n## Notes\n\n- Languages: ${Object.keys(locales).join(', ')}.\n- Free, supported by advertising that never appears on the play area.\n- Training and dataset crawlers are blocked in robots.txt.\n- Operator: A&B Network (https://anb-network.com)\n`);
+put('ads.txt', 'google.com, pub-2159344226108747, DIRECT, f08c47fec0942fa0\n');
+if (!PREVIEW) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+const csp = ["default-src 'self'", "script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google https://googleads.g.doubleclick.net", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://*.google-analytics.com https://*.googlesyndication.com https://*.adtrafficquality.google https://googleads.g.doubleclick.net", "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://pagead2.googlesyndication.com", "frame-src https://googleads.g.doubleclick.net https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join('; ');
+put('_headers', `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n${PREVIEW ? '  X-Robots-Tag: noindex, nofollow\n' : ''}/assets/*\n  Cache-Control: public, max-age=0, must-revalidate\n`);
+console.log(`built ${urls.length} pages, locales: ${Object.keys(locales).join(',')}, preview=${PREVIEW}, ads=${SLOT ? 'on' : 'off'}`);
