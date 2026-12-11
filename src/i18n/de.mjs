@@ -50,6 +50,7 @@ export default {
     "turnLeft": "Laterne {n} nach links drehen",
     "turnRight": "Laterne {n} nach rechts drehen",
     "lanternN": "Laterne {n}",
+    "levelN": "Stufe {n}",
     "rowFits": "Laterne {n} passt zur Vorlage.",
     "rowOpen": "Laterne {n} passt noch nicht.",
     "status": {
@@ -63,7 +64,7 @@ export default {
     "name": "Tide Tray",
     "summary": "Dreh kleine Flossen, um Muscheln in die passenden Mulden zu lenken.",
     "title": "Tide Tray: Mit Flossen die Muscheln ins Ziel lenken",
-    "description": "Dreh auf drei kleinen Brettern die Flossen und lass die Flut die Muscheln tragen. Jeder Zug lässt sich rückgängig machen. Ohne Zeitlimit und Punkte.",
+    "description": "Dreh auf kleinen Brettern die Flossen und lass die Flut die Muscheln tragen. Jeder Zug lässt sich rückgängig machen. Ohne Zeitlimit und Punkte.",
     "lede": "Richte die Flossen aus und lass dann die Flut herein. Jede Muschel folgt den Flossen, bis sie liegen bleibt. Kommt eine nicht ans Ziel, bleibt sie einfach liegen und du kannst es erneut versuchen.",
     "how": [
       "Tipp auf eine Flosse, um sie um 90 Grad zu drehen. Der Pfeil zeigt, wohin das Wasser schiebt.",
@@ -71,7 +72,7 @@ export default {
       "Eine Muschel ist am Ziel, wenn sie in der Mulde ihrer Farbe liegt.",
       "Mit „Rückgängig“ nimmst du einen Zug zurück. Mit „Brett zurücksetzen“ fängst du von vorne an. Du kannst jederzeit das Brett wechseln."
     ],
-    "about": "Beim Ausprobieren geht nichts verloren. Muscheln, die ihr Ziel verfehlen, bleiben liegen, und die Flossen behalten ihre Ausrichtung. Alle drei Bretter sind lösbar und wurden für diese Website gezeichnet. Die Flossen sind Schaltflächen und lassen sich mit der Tastatur bedienen.",
+    "about": "Beim Ausprobieren geht nichts verloren. Muscheln, die ihr Ziel verfehlen, bleiben liegen, und die Flossen behalten ihre Ausrichtung. Alle Bretter sind lösbar und wurden für diese Website gezeichnet. Die Flossen sind Schaltflächen und lassen sich mit der Tastatur bedienen.",
     "boardN": "Brett {n}",
     "letIn": "Flut hereinlassen",
     "undo": "Rückgängig",
@@ -95,7 +96,7 @@ export default {
       "home": "Alle Muscheln sind am Ziel.",
       "resting": "Einige Muscheln sind liegen geblieben. Dreh ein paar Flossen und versuch es noch einmal."
     },
-    "boardLabel": "Gezeitenbrett {n} von 3."
+    "boardLabel": "Gezeitenbrett {n} von {total}."
   },
   "postcard": {
     "slug": "postcard-layers",
@@ -160,9 +161,11 @@ export default {
     "yours": "Deine Postkarte",
     "status": {
       "start": "Wechsle die Motive der Ebenen, bis sie zur kleinen Vorlage passen.",
-      "done": "Die Postkarte entspricht der Vorlage."
+      "done": "Die Postkarte entspricht der Vorlage.",
+      "saveFail": "Das Bild konnte nicht gespeichert werden. Drücke noch einmal auf Speichern."
     },
-    "cardAlt": "Postkarte: {state}"
+    "cardAlt": "Postkarte: {state}",
+    "sceneN": "Szene {n}"
   },
   "about": {
     "title": "Über Break",

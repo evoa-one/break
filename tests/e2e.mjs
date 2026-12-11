@@ -34,28 +34,48 @@ for (const w of [360, 1280]) {
 check([...hosts].every((h) => h.startsWith('127.0.0.1')), 'no third-party request before consent: ' + [...hosts].join(','));
 
 await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
-// Lantern: turn every row until it fits.
+// Lantern: every fixed level solvable by turning, then New board resets.
 await go('/lantern-match/');
-for (let r = 0; r < 3; r++) for (let k = 0; k < 8 && !(await ev(`document.querySelectorAll('.lcol')[${r}].classList.contains('fits')`)); k++) await ev(`document.querySelectorAll('.lcol .arrow')[${r * 2 + 1}].click()`);
-await sleep(700); await shot('lantern-solved');
-check((await ev("document.getElementById('status').textContent")).includes('All three'), 'lantern solvable by turning');
+const nL = await ev("document.querySelectorAll('#tabs button').length"); check(nL >= 8, 'lantern has >= 8 level tabs: ' + nL);
+for (let L = 0; L < Math.min(nL, 8); L++) {
+  await ev(`document.querySelectorAll('#tabs button')[${L}].click()`);
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 8 && !(await ev(`document.querySelectorAll('.lcol')[${r}].classList.contains('fits')`)); k++) await ev(`document.querySelectorAll('.lcol .arrow')[${r * 2 + 1}].click()`);
+  await sleep(300);
+  check((await ev("document.getElementById('status').textContent")).includes('All three'), `lantern level ${L + 1} solvable by turning`);
+}
+await shot('lantern-solved');
 await click('#again'); check(!(await ev("document.getElementById('status').textContent")).includes('All three'), 'new lanterns resets');
 // Tide: for each board turn fins until the simulation reports home.
 await go('/tide-tray/');
-for (let b = 0; b < 3; b++) {
+const nB = await ev("document.querySelectorAll('#tabs button').length"); check(nB >= 8, 'tide has >= 8 boards: ' + nB);
+for (let b = 0; b < nB; b++) {
   await ev(`document.querySelectorAll('#tabs button')[${b}].click()`);
   const clicks = await ev(`(async()=>{const m=await import('/assets/logic/tide.mjs');const B=m.BOARDS[${b}];const order=[];for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){const i=B.fins.findIndex(f=>f.x===x&&f.y===y);if(i>=0)order.push((B.fins[i].sol-B.fins[i].start+4)%4)}return order})()`);
   for (let i = 0; i < clicks.length; i++) for (let k = 0; k < clicks[i]; k++) await ev(`document.querySelectorAll('.fin')[${i}].click()`);
-  await click('#go'); await sleep(4500);
+  await click('#go'); for (let i = 0; i < 30 && !(await ev("document.getElementById('status').textContent")).includes('home'); i++) await sleep(300);
   check((await ev("document.getElementById('status').textContent")).includes('home'), `tide board ${b + 1} reaches home after turning fins`);
 }
 await click('#undo'); check(await ev("document.getElementById('status').textContent").then((s) => s.includes('Turn')), 'tide undo takes a turn back');
 await shot('tide');
-// Postcard: flip each layer until it ticks.
+// Postcard: every fixed scene matchable by flipping layers.
 await go('/postcard-layers/');
-for (let i = 0; i < 5; i++) for (let k = 0; k < 4 && !(await ev(`document.querySelectorAll('.layers li')[${i}].classList.contains('ok')`)); k++) await ev(`document.querySelectorAll('.layers li')[${i}].querySelectorAll('.arrow')[1].click()`);
-check((await ev("document.getElementById('status').textContent")).includes('matches the scene'), 'postcard matchable');
+const nS = await ev("document.querySelectorAll('#tabs button').length"); check(nS >= 8, 'postcard has >= 8 scene tabs: ' + nS);
+for (let S = 0; S < Math.min(nS, 8); S++) {
+  await ev(`document.querySelectorAll('#tabs button')[${S}].click()`);
+  const n = await ev("document.querySelectorAll('.layers li').length");
+  for (let i = 0; i < n; i++) for (let k = 0; k < 6 && !(await ev(`document.querySelectorAll('.layers li')[${i}].classList.contains('ok')`)); k++) await ev(`document.querySelectorAll('.layers li')[${i}].querySelectorAll('.arrow')[1].click()`);
+  check((await ev("document.getElementById('status').textContent")).includes('matches the scene'), `postcard scene ${S + 1} matchable`);
+}
 await shot('postcard');
+// Language switcher: opens, keyboard, keeps the page, no overflow at 360.
+await go('/lantern-match/'); await ev("document.querySelector('.langbtn').click()");
+check(await ev("!document.getElementById('lang-menu').hidden && document.querySelector('.langbtn').getAttribute('aria-expanded')==='true'"), 'lang menu opens');
+check(await ev("document.documentElement.scrollWidth <= innerWidth"), 'lang menu open no overflow at 360');
+await shot('lang-open');
+await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+check(await ev("document.getElementById('lang-menu').hidden && document.activeElement.classList.contains('langbtn')"), 'Escape closes and returns focus');
+check(await ev("[...document.querySelectorAll('#lang-menu a')].some(a=>a.getAttribute('href')==='/ko/lantern-match/')"), 'lang links keep the page');
+check(fs.readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8').includes('/en/* /:splat 301'), '/en redirect rules present');
 // Consent: Accept loads nothing without env IDs but stores the choice and hides the bar.
 await go('/'); await ev("document.querySelectorAll('#consent-bar button')[1].click()");
 check(await ev("localStorage.getItem('evoa_ad_consent')") === 'granted' && await ev("!document.getElementById('consent-bar')"), 'consent stores choice');

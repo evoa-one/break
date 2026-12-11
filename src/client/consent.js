@@ -30,14 +30,14 @@ function load() {
   }
 }
 function bar() {
-  const old = document.getElementById('consent-bar'); old?.remove();
+  const old = document.getElementById('consent-bar'); old?.remove(); document.body.style.removeProperty('--bar-h');
   const d = document.createElement('div'); d.id = 'consent-bar'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', T.change);
   const p = document.createElement('p'); p.textContent = T.text + ' ';
   const a = document.createElement('a'); a.href = T.privacyHref; a.textContent = T.privacyLink; p.appendChild(a);
-  const mk = (txt, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.addEventListener('click', () => { write(v); d.remove(); if (v === 'granted') load(); else clearGoogleCookies(); }); return b; };
+  const mk = (txt, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.addEventListener('click', () => { write(v); d.remove(); document.body.style.removeProperty('--bar-h'); if (v === 'granted') load(); else clearGoogleCookies(); }); return b; };
   // Equal prominence: same class on both buttons.
   d.append(p, mk(T.decline, 'denied'), mk(T.accept, 'granted'));
-  document.body.appendChild(d); d.querySelector('button').focus({ preventScroll: true });
+  document.body.appendChild(d); document.body.style.setProperty('--bar-h', d.offsetHeight + 'px'); d.querySelector('button').focus({ preventScroll: true });
 }
 document.getElementById('consent-change')?.addEventListener('click', () => { write(null); clearGoogleCookies(); bar(); });
 if (!privacySignal()) { const c = read(); if (c === 'granted') load(); else if (c === null) bar(); }
