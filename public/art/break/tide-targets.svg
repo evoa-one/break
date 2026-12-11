@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200" role="img" aria-label="Pocket target outlines: scallop and spiral shell forms in faint grey">
   <!-- form-only silhouettes for the Tide pocket targets; match by shape, not colour -->
-  <g fill="none" stroke="#9A9284" stroke-width="2.5" opacity="0.55" stroke-linejoin="round">
+  <g fill="none" stroke="#7E745F" stroke-width="3" opacity="0.72" stroke-linejoin="round">
     <!-- scallop target -->
     <g transform="translate(100,108) scale(1.1)">
       <path d="M0,36 C-60,36 -66,-18 -34,-30 C-18,-38 18,-38 34,-30 C66,-18 60,36 0,36 Z"/>
