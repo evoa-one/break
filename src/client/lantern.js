@@ -37,7 +37,9 @@ function build(level = -1) {
   root.replaceChildren();
   const wallBox = document.createElement('div'); wallBox.className = 'wall';
   const lamps = document.createElement('div'); lamps.className = 'lamps';
-  root.append(wallBox, lamps);
+  const keeper = document.createElement('div'); keeper.className = 'lamp-keeper sprite'; keeper.dataset.state = 'idle'; keeper.setAttribute('aria-hidden', 'true');
+  keeper.append(document.createElement('i'));
+  root.append(keeper, wallBox, lamps);
   spin = set.turns.map((t) => t * 45);
   rows = set.masks.map((mask, i) => {
     // Wall row: faint outline of the target, lit spots for the current windows.

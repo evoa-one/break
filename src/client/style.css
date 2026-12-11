@@ -88,8 +88,7 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 .pocket,.shell{position:absolute;inset:18%;border-radius:50%;pointer-events:none}
 .pocket{inset:6%;border-radius:0;background:url(/art/break/tide-targets.svg) no-repeat;background-size:200% 100%}
 .pocket.c0{background-position:0 0}.pocket.c1{background-position:100% 0}
-.shell{inset:6%;border-radius:0;background:url(/art/break/tide-shells.svg) no-repeat;background-size:400% 100%;z-index:2}
-.shell.c0{background-position:0 0}.shell.c1{background-position:33.333% 0}
+.shell{inset:0;border-radius:0;z-index:2}
 /* Postcard Layers */
 .cards{display:grid;gap:.7rem;grid-template-columns:1fr 1fr}
 @media(min-width:640px){.cards{grid-template-columns:1fr 2fr;align-items:start}}
@@ -120,7 +119,19 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .lang li a{display:block;padding:.65rem .9rem;min-height:44px;border-radius:8px;border:0;text-decoration:none;color:var(--ink)}
 .lang li a:hover,.lang li a:focus-visible{background:var(--chip)}
 .lang li a[aria-current]{font-weight:700}.lang li a[aria-current]::after{content:" \2713"}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Sprite strips: one row of --n frames, stepped on a compositor-only translateX. */
+.sprite{overflow:hidden;position:relative;aspect-ratio:var(--fw)/var(--fh)}
+.sprite>i{position:absolute;inset:0 auto 0 0;width:calc(var(--n)*100%);background:var(--strip) 0 0/100% 100% no-repeat;animation:strip var(--dur) steps(var(--n)) var(--d,0s) infinite;will-change:transform}
+@keyframes strip{to{transform:translateX(-100%)}}
+.lamp-keeper{--n:8;--fw:200;--fh:240;--dur:1.33s;--strip:url(/art/break/sprites/lampkeeper_idle_200x240px_8f.webp);width:min(42%,120px);margin:0 auto}
+.shell{--n:6;--fw:110;--fh:110;--dur:1s}
+.shell[data-kind=scallop]{--strip:url(/art/break/sprites/shell-scallop_idle_110x110px_6f.webp)}
+.shell[data-kind=spiral]{--strip:url(/art/break/sprites/shell-spiral_idle_110x110px_6f.webp)}
+.shell[data-kind=clam]{--strip:url(/art/break/sprites/shell-clam_idle_110x110px_6f.webp)}
+/* Tab hidden: freeze every animation (class set in site.js). */
+.tab-hidden *,.tab-hidden *::before,.tab-hidden *::after{animation-play-state:paused!important}
+/* Reduced motion keeps ambient-safe life (in-place frames, glow, sub-4px bob); only vestibular motion is tagged .vest and removed. */
+@media(prefers-reduced-motion:reduce){.vest,.vest *{animation:none!important;transition:none!important}}
 @media(max-width:639px){.lang ul{right:auto;left:0}}
 /* Phase 2 art: placed as delivered, no filters or crops. */
 .ico{flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}

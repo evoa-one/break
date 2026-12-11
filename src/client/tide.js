@@ -6,6 +6,7 @@ const root = document.getElementById('game');
 const status = document.getElementById('status');
 const tabs = document.getElementById('tabs');
 const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const KIND = ['scallop', 'spiral', 'clam'];
 const ARROW = ['↑', '→', '↓', '←'];
 const state = BOARDS.map((b) => ({ orient: startOrient(b), undo: [], home: false }));
 let cur = 0, busy = false;
@@ -32,7 +33,7 @@ function draw(frame) {
       cell.appendChild(btn);
     }
     const sh = frame.findIndex(([sx, sy]) => sx === x && sy === y);
-    if (sh >= 0) { const c = b.shells[sh][2]; const e = tile(`shell c${c}`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.shellLabel, { color: T.colors[c] })); cell.appendChild(e); }
+    if (sh >= 0) { const c = b.shells[sh][2]; const e = tile(`shell sprite c${c}`); e.dataset.kind = KIND[c]; e.dataset.state = 'idle'; e.style.setProperty('--d', `${-(sh * 0.37).toFixed(2)}s`); e.append(document.createElement('i')); e.setAttribute('role', 'img'); e.setAttribute('aria-label', fmt(T.shellLabel, { color: T.colors[c] })); cell.appendChild(e); }
     grid.appendChild(cell);
   }
   root.appendChild(grid);
@@ -53,7 +54,7 @@ async function go() {
   const st = state[cur], r = simulate(BOARDS[cur], st.orient);
   const goBtn = document.getElementById('go'), refocus = document.activeElement === goBtn;
   busy = true; status.textContent = T.status.running;
-  for (const f of r.frames) { draw(f); tone(262 + Math.random() * 40, 0.2, 0.02); await new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 380)); }
+  for (const f of r.frames) { draw(f); tone(262 + Math.random() * 40, 0.2, 0.02); await new Promise((ok) => setTimeout(ok, 380)); }
   busy = false; st.home = r.allHome;
   status.textContent = r.allHome ? T.status.home : T.status.resting;
   if (r.allHome) tone(523, 0.9, 0.04);

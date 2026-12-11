@@ -26,3 +26,6 @@ if (root) {
   });
   document.addEventListener('click', (e) => { if (!root.contains(e.target)) close(false); });
 }
+
+// Freeze CSS animation while the tab is hidden.
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("tab-hidden", document.hidden));

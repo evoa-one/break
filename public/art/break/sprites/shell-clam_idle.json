@@ -1,0 +1,8 @@
+{
+  "fps": 6,
+  "loop": true,
+  "frameW": 110,
+  "frameH": 110,
+  "frames": 6,
+  "ambientSafe": true
+}
