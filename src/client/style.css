@@ -55,6 +55,7 @@ h2{font:600 var(--t-23)/1.25 var(--serif);margin:2rem 0 .5rem}
 .toolbar button.primary{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}.toolbar button.primary:hover:not(:disabled){background:var(--teal-d)}
 button:disabled{opacity:.5;cursor:default}
 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
+.goal{margin:0 0 .7rem;font-weight:600;color:var(--ink)}
 .status{min-height:1.6em;margin:.8rem 0 0;color:var(--mute)}
 .status.err,.err{color:var(--clay)}
 .errline{margin:.8rem 0 0;color:var(--clay)}.errline button{font:inherit;color:var(--clay);background:none;border:0;padding:0 0 0 .4rem;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -62,13 +63,15 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 #game:empty{min-height:14rem;border-radius:12px;background:var(--paper-sink)}
 #tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}#tabs button{padding:.45rem .9rem}#tabs button.home::after{content:" \2713"}
 /* Lantern Match */
-.lgame{background:var(--wall);border-radius:12px;padding:.8rem;display:flex;flex-direction:column;gap:1rem}
+.lgame{background:var(--wall);border-radius:12px;padding:.5rem;display:flex;flex-direction:column;gap:1rem}
 .wall{display:flex;flex-direction:column;gap:.3rem}
 .wallrow{width:100%;height:auto;border-radius:8px;background:rgba(255,255,255,.04);transition:background .48s ease-out}.wallrow.fits{background:rgba(232,162,74,.18)}
 .num{fill:#c4b390;font:600 12px var(--sans)}
-.lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem}
+.lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .lcol{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.3rem 0;border-radius:12px;transition:background .48s ease-out}.lcol.fits{background:rgba(232,162,74,.14)}
-.pair{display:flex;gap:.15rem}
+.pair{display:flex;gap:.25rem}
+@media(max-width:349px){.pair{flex-direction:column}}
+.lnum{font:600 .8rem var(--sans);color:#c4b390;width:1.4rem;height:1.4rem;border:1px solid #85775f;border-radius:50%;display:grid;place-items:center}
 .arrow{width:44px;height:44px;border-radius:50%;border:1px solid #85775f;background:transparent;color:#e9e2cf;font-size:1.5rem;line-height:1;cursor:pointer}.arrow:hover{background:#433b30}
 .lgame :focus-visible{outline-color:#f6c978}
 .lamp{width:min(100%,104px);aspect-ratio:1;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%}
@@ -83,10 +86,17 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 .fin{position:absolute;inset:0;width:100%;height:100%;border:2px solid var(--fin-line);border-radius:8px;background:var(--fin-bg);color:var(--teal-d);font-size:clamp(1.2rem,6vw,1.9rem);cursor:pointer;display:grid;place-items:center;padding:0}
 .fin:hover:not(:disabled){background:var(--card)}.fin:disabled{opacity:1}
 .pocket,.shell{position:absolute;inset:18%;border-radius:50%;pointer-events:none}
-.pocket{inset:6%;border-radius:0;background:url(/art/break/tide-targets.svg) no-repeat;background-size:200% 100%}
-.pocket.c0{background-position:0 0}.pocket.c1{background-position:100% 0}
-.shell{inset:6%;border-radius:0;background:url(/art/break/tide-shells.svg) no-repeat;background-size:400% 100%;z-index:2}
-.shell.c0{background-position:0 0}.shell.c1{background-position:33.333% 0}
+/* Pocket homes: Designer's painted outlines; a shell in the pocket lights it. */
+.pocket{inset:6%;border-radius:0;background:center/contain no-repeat;transition:filter .6s ease-out,opacity .6s ease-out}
+.pocket[data-kind=scallop]{background-image:url(/art/break/props/pocket-scallop.svg)}
+.pocket[data-kind=spiral]{background-image:url(/art/break/props/pocket-spiral.svg)}
+.pocket[data-kind=clam]{background-image:url(/art/break/props/pocket-clam.svg)}
+.pocket[data-filled]{filter:drop-shadow(0 0 7px var(--glow)) saturate(1.5)}
+.fa{width:70%;height:70%;background:url(/art/break/props/fin.svg) center/contain no-repeat;display:block}
+.fin{font-size:0}
+.lantern{display:block;width:34px;height:auto;margin:0 auto -.2rem}
+.lcol:not(.fits) .lantern{opacity:.85}
+.shell{inset:0;border-radius:0;z-index:2}
 /* Postcard Layers */
 .cards{display:grid;gap:.7rem;grid-template-columns:1fr 1fr}
 @media(min-width:640px){.cards{grid-template-columns:1fr 2fr;align-items:start}}
@@ -117,7 +127,38 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .lang li a{display:block;padding:.65rem .9rem;min-height:44px;border-radius:8px;border:0;text-decoration:none;color:var(--ink)}
 .lang li a:hover,.lang li a:focus-visible{background:var(--chip)}
 .lang li a[aria-current]{font-weight:700}.lang li a[aria-current]::after{content:" \2713"}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Sprite strips: one row of --n frames, stepped on a compositor-only translateX. */
+.sprite{overflow:hidden;position:relative;aspect-ratio:var(--fw)/var(--fh)}
+.sprite>i{position:absolute;inset:0 auto 0 0;width:calc(var(--n)*100%);background:var(--strip) 0 0/100% 100% no-repeat;animation:strip var(--dur) steps(var(--n)) var(--d,0s) infinite;will-change:transform}
+@keyframes strip{to{transform:translateX(-100%)}}
+/* One-shot acting strips run to the last frame and hold it. */
+.sprite[data-state=stir]>i,.sprite[data-state=nod]>i,.sprite[data-state=shake]>i,.sprite[data-state=smile]>i,.sprite[data-state=settle]>i{animation:once var(--dur) steps(var(--m)) var(--d,0s) 1 forwards}
+@keyframes once{to{transform:translateX(var(--end))}}
+.lamp-keeper{--n:8;--fw:200;--fh:240;--dur:1.33s;--strip:url(/art/break/sprites/lampkeeper_idle_200x240px_8f.webp);width:min(42%,120px);margin:0 auto}
+.shell.sprite{position:absolute}
+.shell{--n:6;--fw:110;--fh:110;--dur:1s}
+.shell[data-kind=scallop]{--strip:url(/art/break/sprites/shell-scallop_idle_110x110px_6f.webp)}
+.shell[data-kind=spiral]{--strip:url(/art/break/sprites/shell-spiral_idle_110x110px_6f.webp)}
+.shell[data-kind=clam]{--strip:url(/art/break/sprites/shell-clam_idle_110x110px_6f.webp)}
+.lamp-keeper[data-state=nod]{--n:5;--strip:url(/art/break/sprites/lampkeeper_nod_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.lamp-keeper[data-state=shake]{--n:6;--strip:url(/art/break/sprites/lampkeeper_shake_200x240px_6f.webp);--dur:0.750s;--m:5;--end:-83.3333%;--run:once}
+.lamp-keeper[data-state=smile]{--n:5;--strip:url(/art/break/sprites/lampkeeper_smile_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.lamp-keeper[data-state=stir]{--n:5;--strip:url(/art/break/sprites/lampkeeper_stir_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=clam][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-clam_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=clam][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-clam_walk_110x110px_6f.webp);--dur:0.750s}
+.shell[data-kind=scallop][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-scallop_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=scallop][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-scallop_walk_110x110px_6f.webp);--dur:0.750s}
+.shell[data-kind=spiral][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-spiral_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=spiral][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-spiral_walk_110x110px_6f.webp);--dur:0.750s}
+/* Shell travel along a fin: slide, or under reduce a short fade (no translation). */
+.shell.slide{animation:slide .34s ease-in-out}
+@keyframes slide{from{transform:translate(var(--fx),var(--fy))}}
+@keyframes arrive{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.shell.slide{animation:arrive .3s ease-out}}
+/* Tab hidden: freeze every animation (class set in site.js). */
+.tab-hidden *,.tab-hidden *::before,.tab-hidden *::after{animation-play-state:paused!important}
+/* Reduced motion keeps ambient-safe life (in-place frames, glow, sub-4px bob); only vestibular motion is tagged .vest and removed. */
+@media(prefers-reduced-motion:reduce){.vest,.vest *{animation:none!important;transition:none!important}}
 @media(max-width:639px){.lang ul{right:auto;left:0}}
 /* Phase 2 art: placed as delivered, no filters or crops. */
 .ico{flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
@@ -132,3 +173,21 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .retry{font:inherit;font-weight:600;color:var(--clay);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .4rem;display:inline-flex;align-items:center;gap:.3rem}
 @media(prefers-reduced-motion:no-preference){.lcol.fits,.layers li.ok{animation:glowp .48s ease-out}}
 @keyframes glowp{from{box-shadow:0 0 0 0 var(--glow)}60%{box-shadow:0 0 18px 2px var(--glow)}to{box-shadow:0 0 0 0 transparent}}
+
+/* Postcard actors: glow breath, reed sway and smoke are ambient-safe; the bird's drift is vestibular and hidden under reduce. */
+.stack{position:relative}
+.actors{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.actors>div{position:absolute}
+.actors img{display:block;width:100%;height:auto}
+.pc-sunmoon{animation:breathe 6s cubic-bezier(.37,0,.63,1) infinite}
+@keyframes breathe{50%{opacity:.82;transform:scale(1.03)}}
+.pc-reeds{transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}.pc-reeds.r2{animation-delay:-2s}
+@keyframes sway{50%{transform:rotate(2deg)}0%,100%{transform:rotate(-2deg)}}
+.pc-smoke{--n:6;--fw:60;--fh:120;--dur:1.2s;--strip:url(/art/break/sprites/pc-smoke_60x120px_6f.webp)}
+.pc-bird{--n:6;--fw:60;--fh:40;--dur:.857s;--strip:url(/art/break/sprites/pc-bird_fly_60x40px_6f.webp);animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(1500%)}}
+.actors::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 35%,rgba(240,190,100,.45),rgba(240,190,100,0) 70%);opacity:0;transition:opacity 1.6s ease-out}
+.actors.warm::after{opacity:1}
+@media(prefers-reduced-motion:reduce){.pc-bird{display:none}}
+.actors.still *,.actors.still{animation:none!important}
+.stack .actors img{position:static;inset:auto;height:auto}

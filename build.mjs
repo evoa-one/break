@@ -57,8 +57,8 @@ function home(l, t) {
 function stageFor(act, t) {
   const A = t[act], s = t.site;
   const sound = `<button type="button" id="sound" aria-pressed="false">${esc(s.soundOff)}</button>`;
-  if (act === 'lantern') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game" class="lgame" role="group" aria-label="${esc(A.wallLabel)}"></div><div class="toolbar"><button type="button" id="again" class="primary">${esc(s.newBoard)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
-  if (act === 'tide') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game"></div><div class="toolbar"><button type="button" id="go" class="primary">${esc(A.letIn)}</button><button type="button" id="undo">${esc(A.undo)}</button><button type="button" id="reset">${esc(A.reset)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+  if (act === 'lantern') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><p class="goal">${esc(A.goal)}</p><div id="game" class="lgame" role="group" aria-label="${esc(A.wallLabel)}"></div><div class="toolbar"><button type="button" id="again" class="primary">${esc(s.newBoard)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+  if (act === 'tide') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><p class="goal">${esc(A.goal)}</p><div id="game"></div><div class="toolbar"><button type="button" id="go" class="primary">${esc(A.letIn)}</button><button type="button" id="undo">${esc(A.undo)}</button><button type="button" id="reset">${esc(A.reset)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
   return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game"></div><div class="toolbar"><button type="button" id="again">${esc(A.newScene)}</button><button type="button" id="save" class="primary">${esc(A.save)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
 }
 

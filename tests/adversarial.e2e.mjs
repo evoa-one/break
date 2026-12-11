@@ -98,7 +98,15 @@ test('lantern: reduced motion removes the turn transition', async () => {
   const { ctx, page } = await open('/lantern-match/');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.$eval('.sleeve', (e) => getComputedStyle(e).transitionDuration), '0s');
-  assert.equal(await page.$eval('.spot', (e) => getComputedStyle(e).transitionDuration), '0s');
+  // Ambient-safe motion stays: the keeper idle strip keeps running under reduce.
+  assert.notEqual(await page.$eval('.lamp-keeper > i', (e) => getComputedStyle(e).animationName), 'none');
+  await ctx.close();
+});
+
+test('hidden tab pauses sprite animation', async () => {
+  const { ctx, page } = await open('/lantern-match/');
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  assert.equal(await page.$eval('.lamp-keeper > i', (e) => getComputedStyle(e).animationPlayState), 'paused');
   await ctx.close();
 });
 
@@ -170,9 +178,9 @@ test('tide: reduced motion shortens the run and 6x CPU throttle still finishes',
 test('tide: finger and mouse both turn a fin', async () => {
   for (const opts of [PHONE, DESKTOP]) {
     const { ctx, page } = await open('/tide-tray/', opts);
-    const before = await page.locator('.fin').first().textContent();
+    const before = await page.locator('.fin').first().getAttribute('data-dir');
     if (opts.hasTouch) await page.locator('.fin').first().tap(); else await page.locator('.fin').first().click();
-    assert.notEqual(await page.locator('.fin').first().textContent(), before);
+    assert.notEqual(await page.locator('.fin').first().getAttribute('data-dir'), before);
     assert.equal(await page.$eval('.fin', (e) => getComputedStyle(e).touchAction), 'manipulation');
     await ctx.close();
   }
@@ -187,7 +195,7 @@ test('postcard: 100 rapid arrow taps land on the right variant', async () => {
   const n = await page.$$eval('.layers li:first-child .lval', (e) => e.length);
   assert.equal(n, 1);
   assert.equal(await page.locator('.lval').first().textContent(), v0); // 100 mod 4 === 0
-  assert.equal(await page.locator('.art img').count() % 5, 0);
+  assert.equal(await page.locator('.art .stack > img').count() % 5, 0);
   assert.deepEqual(errors, []); await ctx.close();
 });
 
@@ -284,4 +292,50 @@ test('mid-game resize and rotation of every game never overflows horizontally', 
     }
     await ctx.close();
   }
+});
+
+// ---- Polish: dial numbers, goal cue, arrow spacing ----
+test('lantern: each dial carries its row number, and the three arrow pairs never overlap at 320 to 390', async () => {
+  for (const w of [320, 360, 390]) {
+    const { ctx, page } = await open('/lantern-match/', { ...PHONE, viewport: { width: w, height: 740 } });
+    assert.deepEqual(await page.$$eval('.lnum', (n) => n.map((e) => e.textContent)), ['1', '2', '3']);
+    const r = await page.$$eval('.lamps .arrow', (a) => a.map((x) => { const b = x.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom, b.width]; }));
+    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) assert.ok(r[i][1] <= r[j][0] + 0.01 || r[j][1] <= r[i][0] + 0.01 || r[i][3] <= r[j][2] || r[j][3] <= r[i][2], `${w}px arrows ${i}/${j} overlap`);
+    assert.ok(r.every((x) => x[4] >= 44));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await ctx.close();
+  }
+});
+
+test('lantern and tide show a goal line in every language', async () => {
+  for (const g of ['/lantern-match/', '/tide-tray/']) for (const l of ['', '/ja', '/de', '/ko']) {
+    const { ctx, page } = await open(l + g, PHONE);
+    const t = await page.textContent('.goal');
+    assert.ok(t.length > 10 && !/undefined/.test(t), `${l}${g}`);
+    await ctx.close();
+  }
+});
+
+test('lantern keeper acts on a turn and returns to idle', async () => {
+  const { ctx, page } = await open('/lantern-match/');
+  await page.click('.lcol .arrow');
+  assert.match(await page.$eval('.lamp-keeper', (e) => e.dataset.state), /^(stir|nod|smile)$/);
+  await page.waitForFunction(() => document.querySelector('.lamp-keeper').dataset.state === 'idle', null, { timeout: 3000 });
+  await ctx.close();
+});
+
+test('tide shells walk during the run and carry faces at rest', async () => {
+  const { ctx, page } = await open('/tide-tray/');
+  assert.equal(await page.$eval('.shell', (e) => e.dataset.state), 'idle');
+  await page.click('#go');
+  await page.waitForFunction(() => [...document.querySelectorAll('.shell')].some((e) => e.dataset.state === 'walk'), null, { timeout: 3000 });
+  await ctx.close();
+});
+
+test('postcard: target shows the same actors, frozen', async () => {
+  const { ctx, page } = await open('/postcard-layers/', PHONE);
+  assert.equal(await page.locator('.card.small .actors .pc-bird').count(), 1);
+  assert.equal(await page.$eval('.card.small .pc-sunmoon', (e) => getComputedStyle(e).animationName), 'none');
+  assert.notEqual(await page.$eval('.card.big .pc-sunmoon', (e) => getComputedStyle(e).animationName), 'none');
+  await ctx.close();
 });

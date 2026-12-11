@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="170" viewBox="0 0 120 170"><defs><filter id="cut" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2E2A24" flood-opacity="0.2"/></filter><radialGradient id="lh" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#F3D9A3"/><stop offset="100%" stop-color="#E8B763"/></radialGradient></defs><ellipse cx="60" cy="92" rx="56" ry="52" fill="#F3D9A3" opacity="0.55"/>
+    <line x1="60" y1="0" x2="60" y2="30" stroke="#8A8070" stroke-width="2"/>
+    <rect x="50" y="26" width="20" height="10" rx="3" fill="#8A8070"/>
+    <g filter="url(#cut)">
+      <rect x="20" y="36" width="80" height="104" rx="40" fill="url(#lh)" stroke="#D8CBAE" stroke-width="2"/>
+      <rect x="30" y="46" width="24" height="84" rx="12" fill="#F3D9A3" opacity="0.5"/>
+      <g stroke="#B9704F" stroke-width="1.6" opacity="0.3"><line x1="44" y1="42" x2="44" y2="134"/><line x1="60" y1="40" x2="60" y2="136"/><line x1="76" y1="42" x2="76" y2="134"/></g>
+      <rect x="40" y="36" width="40" height="8" rx="4" fill="#B9704F" opacity="0.9"/>
+      <rect x="40" y="132" width="40" height="8" rx="4" fill="#B9704F" opacity="0.9"/>
+    </g>
+    <path d="M60,140 l0,16" stroke="#B9704F" stroke-width="3" stroke-linecap="round" opacity="0.9"/></svg>

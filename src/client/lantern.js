@@ -27,7 +27,10 @@ function piece(sheet, kind, x, cls, parent) {
   return n;
 }
 
-let set, rows;
+const LAN = { true: '/art/break/props/lantern-lit.svg', false: '/art/break/props/lantern-unlit.svg' };
+let set, rows, keeper, touched;
+// Restart a one-shot acting strip even when the same state repeats.
+function act(state) { keeper.dataset.state = 'idle'; void keeper.offsetWidth; keeper.dataset.state = state; }
 // Cumulative sleeve angle per row, so a wrap from the last step to the first never spins back.
 let spin;
 function build(level = -1) {
@@ -37,7 +40,10 @@ function build(level = -1) {
   root.replaceChildren();
   const wallBox = document.createElement('div'); wallBox.className = 'wall';
   const lamps = document.createElement('div'); lamps.className = 'lamps';
-  root.append(wallBox, lamps);
+  keeper = document.createElement('div'); touched = false; keeper.className = 'lamp-keeper sprite'; keeper.dataset.state = 'idle'; keeper.setAttribute('aria-hidden', 'true');
+  keeper.append(document.createElement('i'));
+  keeper.addEventListener('animationend', (e) => { if (e.target === keeper.firstChild && keeper.dataset.state !== 'smile') keeper.dataset.state = 'idle'; });
+  root.append(keeper, wallBox, lamps);
   spin = set.turns.map((t) => t * 45);
   rows = set.masks.map((mask, i) => {
     // Wall row: faint outline of the target, lit spots for the current windows.
@@ -58,16 +64,19 @@ function build(level = -1) {
     lamp.addEventListener('click', () => turn(i, 1));
     const svg = el('svg', { viewBox: '-50 -50 100 100', 'aria-hidden': 'true' });
     el('circle', { r: 46, class: 'glow' }, svg);
-    const g = el('g', { class: 'sleeve' }, svg);
+    const g = el('g', { class: 'sleeve vest' }, svg);
     el('circle', { r: 40, class: 'sleeve-body' }, g);
-    mask.forEach((open, s) => { if (open) el('path', { d: shapePath(set.shapes[i], 30 * Math.cos(ang(s)), 30 * Math.sin(ang(s)), 6.5), class: 'win' }, g); });
+    mask.forEach((open, s) => { if (open) el('image', { href: `/art/break/props/token-${set.shapes[i]}.svg`, x: 30 * Math.cos(ang(s)) - 7.5, y: 30 * Math.sin(ang(s)) - 7.5, width: 15, height: 15, class: 'win' }, g); });
     el('circle', { r: 9, class: 'flame' }, svg);
     lamp.appendChild(svg);
     const pair = document.createElement('div'); pair.className = 'pair'; pair.append(mk(T.turnLeft, '\u2039', -1), mk(T.turnRight, '\u203a', 1));
     const live = document.createElement('span'); live.className = 'sr'; live.setAttribute('role', 'status');
-    col.append(lamp, pair, live);
+    // Number badge ties each dial to its wall row.
+    const nb = document.createElement('span'); nb.className = 'lnum'; nb.setAttribute('aria-hidden', 'true'); nb.textContent = i + 1;
+    const lan = document.createElement('img'); lan.className = 'lantern'; lan.alt = ''; lan.width = 120; lan.height = 170; lan.dataset.lit = 'false'; lan.src = LAN.false;
+    col.append(nb, lan, lamp, pair, live);
     lamps.appendChild(col);
-    return { row: col, wall, g, lit, live };
+    return { row: col, wall, g, lit, live, lan };
   });
   rows.forEach((_, i) => paint(i, false));
   status.textContent = T.status.start;
@@ -77,6 +86,7 @@ function paint(i, announce) {
   r.g.style.transform = `rotate(${spin[i]}deg)`;
   r.lit.forEach((p, s) => p.classList.toggle('on', !!sh[s]));
   const ok = fits(set, i);
+  r.lan.dataset.lit = String(ok); r.lan.src = LAN[ok];
   r.row.classList.toggle('fits', ok); r.wall.classList.toggle('fits', ok);
   if (announce) r.live.textContent = fmt(ok ? T.rowFits : T.rowOpen, { n: i + 1 });
 }
@@ -84,7 +94,12 @@ function turn(i, d) {
   spin[i] += d * 45;
   set.turns[i] = (set.turns[i] + d + SLOTS) % SLOTS;
   paint(i, true);
-  tone(fits(set, i) ? 523 : 330, 0.35);
+  const fit = fits(set, i);
+  tone(fit ? 523 : 330, 0.35);
+  if (solved(set)) act('smile');
+  else if (fit) act('nod');
+  else act(touched ? 'shake' : 'stir');
+  touched = true;
   if (solved(set)) {
     status.textContent = T.status.done; tone(659, 0.8, 0.04);
     if (cur >= 0) { done[cur] = true; tabs.children[cur].classList.add('home'); }
