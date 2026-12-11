@@ -285,3 +285,25 @@ test('mid-game resize and rotation of every game never overflows horizontally', 
     await ctx.close();
   }
 });
+
+// ---- Polish: dial numbers, goal cue, arrow spacing ----
+test('lantern: each dial carries its row number, and the three arrow pairs never overlap at 320 to 390', async () => {
+  for (const w of [320, 360, 390]) {
+    const { ctx, page } = await open('/lantern-match/', { ...PHONE, viewport: { width: w, height: 740 } });
+    assert.deepEqual(await page.$$eval('.lnum', (n) => n.map((e) => e.textContent)), ['1', '2', '3']);
+    const r = await page.$$eval('.lamps .arrow', (a) => a.map((x) => { const b = x.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom, b.width]; }));
+    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) assert.ok(r[i][1] <= r[j][0] + 0.01 || r[j][1] <= r[i][0] + 0.01 || r[i][3] <= r[j][2] || r[j][3] <= r[i][2], `${w}px arrows ${i}/${j} overlap`);
+    assert.ok(r.every((x) => x[4] >= 44));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await ctx.close();
+  }
+});
+
+test('lantern and tide show a goal line in every language', async () => {
+  for (const g of ['/lantern-match/', '/tide-tray/']) for (const l of ['', '/ja', '/de', '/ko']) {
+    const { ctx, page } = await open(l + g, PHONE);
+    const t = await page.textContent('.goal');
+    assert.ok(t.length > 10 && !/undefined/.test(t), `${l}${g}`);
+    await ctx.close();
+  }
+});

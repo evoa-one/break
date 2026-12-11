@@ -20,6 +20,7 @@ export default {
     turnLeft: 'Turn lantern {n} left', turnRight: 'Turn lantern {n} right', lanternN: 'Lantern {n}', levelN: 'Level {n}',
     rowFits: 'Lantern {n} fits the outline.', rowOpen: 'Lantern {n} does not fit yet.',
     status: { start: 'Turn the sleeves until the light fits the outline.', done: 'All three fit. The wall is glowing.' },
+    goal: 'Turn each lantern to fill its row’s outline.',
     wallLabel: 'Wall with three rows of light and a faint outline to match.',
   },
   tide: {
@@ -30,6 +31,7 @@ export default {
     lede: 'Turn the fins to point the way, then let the tide in. Each shell drifts along the fins until it settles. A shell that does not make it just rests, and you can try again.',
     how: ['Tap a fin to turn it a quarter step. The arrow shows where the tide will push.', 'Press Let the tide in. Shells move one tile at a time and follow the fins they land on.', 'A shell reaches its home when it rests in a pocket of the same shape.', 'Use Undo to take back a turn and Reset board to start the board over. Switch boards at any time.'],
     about: 'Nothing is lost by trying. Shells that miss simply stop where they are, and the board returns to the fins as you left them. Every board is solvable and drawn for this site. Fins are buttons, so the boards work with a keyboard.',
+    goal: 'Guide each shell to a pocket of the same shape.',
     boardN: 'Board {n}', letIn: 'Let the tide in', undo: 'Undo', reset: 'Reset board', finLabel: 'Fin pointing {dir}. Press to turn.', dirs: ['up', 'right', 'down', 'left'],
     shellLabel: 'Shell: {color}', pocketLabel: 'Pocket: {color}', colors: ['Scallop', 'Spiral'],
     status: { start: 'Turn the fins, then let the tide in.', running: 'The tide is coming in.', home: 'Every shell is home.', resting: 'Some shells are resting. Turn a few fins and try again.' },

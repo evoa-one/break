@@ -57,7 +57,7 @@ export default {
       "start": "Dreh die Hüllen, bis das Licht zur Vorlage passt.",
       "done": "Alle drei passen. Die Wand leuchtet."
     },
-    "wallLabel": "Wand mit drei Lichtreihen und einer blassen Kontur als Vorlage."
+    "goal": "Dreh jede Laterne, bis ihr Licht zur Kontur passt.", "wallLabel": "Wand mit drei Lichtreihen und einer blassen Kontur als Vorlage."
   },
   "tide": {
     "slug": "tide-tray",
@@ -73,7 +73,7 @@ export default {
       "Mit „Rückgängig“ nimmst du einen Zug zurück. Mit „Brett zurücksetzen“ fängst du von vorne an. Du kannst jederzeit das Brett wechseln."
     ],
     "about": "Beim Ausprobieren geht nichts verloren. Muscheln, die ihr Ziel verfehlen, bleiben liegen, und die Flossen behalten ihre Ausrichtung. Alle Bretter sind lösbar und wurden für diese Website gezeichnet. Die Flossen sind Schaltflächen und lassen sich mit der Tastatur bedienen.",
-    "boardN": "Brett {n}",
+    "goal": "Lenk jede Muschel in die Mulde mit passender Form.", "boardN": "Brett {n}",
     "letIn": "Flut hereinlassen",
     "undo": "Rückgängig",
     "reset": "Brett zurücksetzen",

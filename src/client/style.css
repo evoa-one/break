@@ -55,6 +55,7 @@ h2{font:600 var(--t-23)/1.25 var(--serif);margin:2rem 0 .5rem}
 .toolbar button.primary{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}.toolbar button.primary:hover:not(:disabled){background:var(--teal-d)}
 button:disabled{opacity:.5;cursor:default}
 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
+.goal{margin:0 0 .7rem;font-weight:600;color:var(--ink)}
 .status{min-height:1.6em;margin:.8rem 0 0;color:var(--mute)}
 .status.err,.err{color:var(--clay)}
 .errline{margin:.8rem 0 0;color:var(--clay)}.errline button{font:inherit;color:var(--clay);background:none;border:0;padding:0 0 0 .4rem;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -62,13 +63,15 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 #game:empty{min-height:14rem;border-radius:12px;background:var(--paper-sink)}
 #tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}#tabs button{padding:.45rem .9rem}#tabs button.home::after{content:" \2713"}
 /* Lantern Match */
-.lgame{background:var(--wall);border-radius:12px;padding:.8rem;display:flex;flex-direction:column;gap:1rem}
+.lgame{background:var(--wall);border-radius:12px;padding:.5rem;display:flex;flex-direction:column;gap:1rem}
 .wall{display:flex;flex-direction:column;gap:.3rem}
 .wallrow{width:100%;height:auto;border-radius:8px;background:rgba(255,255,255,.04);transition:background .48s ease-out}.wallrow.fits{background:rgba(232,162,74,.18)}
 .num{fill:#c4b390;font:600 12px var(--sans)}
-.lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem}
+.lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .lcol{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.3rem 0;border-radius:12px;transition:background .48s ease-out}.lcol.fits{background:rgba(232,162,74,.14)}
-.pair{display:flex;gap:.15rem}
+.pair{display:flex;gap:.25rem}
+@media(max-width:349px){.pair{flex-direction:column}}
+.lnum{font:600 .8rem var(--sans);color:#c4b390;width:1.4rem;height:1.4rem;border:1px solid #85775f;border-radius:50%;display:grid;place-items:center}
 .arrow{width:44px;height:44px;border-radius:50%;border:1px solid #85775f;background:transparent;color:#e9e2cf;font-size:1.5rem;line-height:1;cursor:pointer}.arrow:hover{background:#433b30}
 .lgame :focus-visible{outline-color:#f6c978}
 .lamp{width:min(100%,104px);aspect-ratio:1;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%}

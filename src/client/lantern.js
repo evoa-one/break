@@ -65,7 +65,9 @@ function build(level = -1) {
     lamp.appendChild(svg);
     const pair = document.createElement('div'); pair.className = 'pair'; pair.append(mk(T.turnLeft, '\u2039', -1), mk(T.turnRight, '\u203a', 1));
     const live = document.createElement('span'); live.className = 'sr'; live.setAttribute('role', 'status');
-    col.append(lamp, pair, live);
+    // Number badge ties each dial to its wall row.
+    const nb = document.createElement('span'); nb.className = 'lnum'; nb.setAttribute('aria-hidden', 'true'); nb.textContent = i + 1;
+    col.append(nb, lamp, pair, live);
     lamps.appendChild(col);
     return { row: col, wall, g, lit, live };
   });
