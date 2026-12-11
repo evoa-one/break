@@ -52,14 +52,16 @@ function fail() {
   b.append(T.retry); b.addEventListener('click', save);
   status.classList.add('err'); status.replaceChildren(T.status.saveFail + ' ', b); b.focus();
 }
+let saving = false;
 function save() {
-  status.classList.remove('err');
+  if (saving) return;
+  saving = true; status.classList.remove('err');
   const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
   Promise.all(layerUrls(mine).map(load)).then((imgs) => {
     const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
     const g = c.getContext('2d'); imgs.forEach((im) => g.drawImage(im, 0, 0, 1200, 800));
-    c.toBlob((blob) => { if (!blob) return fail(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
-  }, fail);
+    c.toBlob((blob) => { saving = false; if (!blob) return fail(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  }, () => { saving = false; fail(); });
 }
 SCENES.forEach((_, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.sceneN, { n: i + 1 });

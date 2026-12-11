@@ -48,6 +48,7 @@ h2{font:600 var(--t-23)/1.25 var(--serif);margin:2rem 0 .5rem}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin:1rem auto;box-shadow:var(--shadow);max-width:720px}
 @media(min-width:640px){.stage{padding:1.4rem}}
 .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.btn,.toolbar button,#tabs button,.langbtn,.lamp,.arrow,.fin,.retry{touch-action:manipulation}
 .btn,.toolbar button,#tabs button,.langbtn{font:inherit;font-weight:600;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:.6rem 1.1rem;min-height:44px;cursor:pointer;transition:background .2s ease-out}
 .btn:hover,.toolbar button:hover:not(:disabled),#tabs button:hover,.langbtn:hover{background:var(--chip-h)}
 .toolbar button:active:not(:disabled),#tabs button:active{transform:translateY(1px)}
