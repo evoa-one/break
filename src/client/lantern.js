@@ -19,6 +19,14 @@ function shapePath(kind, x, y, r) {
   return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 }
 
+const IDX = { circle: 0, diamond: 1, leaf: 2, square: 3 };
+// Crop one 200x200 cell from Designer's 4-cell sprite sheet.
+function piece(sheet, kind, x, cls, parent) {
+  const n = el('svg', { x: x - 10, y: 10, width: 20, height: 20, viewBox: `${IDX[kind] * 200} 0 200 200`, class: cls }, parent);
+  el('image', { href: `/art/break/${sheet}.svg`, width: 800, height: 200 }, n);
+  return n;
+}
+
 let set, rows;
 function build(level = -1) {
   cur = level;
@@ -36,8 +44,8 @@ function build(level = -1) {
     const lit = [];
     for (let s = 0; s < SLOTS; s++) {
       const x = 28 + s * 20;
-      if (tgt[s]) el('path', { d: shapePath(set.shapes[i], x, 20, 9), class: 'outline' }, wall);
-      lit.push(el('path', { d: shapePath(set.shapes[i], x, 20, 6.5), class: 'spot' }, wall));
+      if (tgt[s]) piece('lantern-sockets', set.shapes[i], x, 'outline', wall);
+      lit.push(piece('lantern-pieces', set.shapes[i], x, 'spot', wall));
     }
     wallBox.appendChild(wall);
     // Lantern sleeve seen from above; the whole button turns it one step.

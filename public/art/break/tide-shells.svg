@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-label="Four tide pieces: scallop shell, spiral shell, clam, pebble">
+  <defs>
+    <linearGradient id="ts-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <filter id="ts-cut" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#2E2A24" flood-opacity="0.16"/></filter>
+  </defs>
+  <!-- scallop -->
+  <g transform="translate(100,108) scale(1.1)" filter="url(#ts-cut)">
+    <path d="M0,36 C-60,36 -66,-18 -34,-30 C-18,-38 18,-38 34,-30 C66,-18 60,36 0,36 Z" fill="#E7C9A0"/>
+    <g stroke="#C79E6E" stroke-width="2" opacity="0.7"><path d="M0,34 L0,-32"/><path d="M0,34 L-22,-26"/><path d="M0,34 L22,-26"/><path d="M0,34 L-42,-14"/><path d="M0,34 L42,-14"/></g>
+    <path d="M-20,-24 C-6,-30 14,-30 24,-22 C10,-20 -8,-20 -20,-24 Z" fill="url(#ts-sheen)"/>
+  </g>
+  <!-- spiral -->
+  <g transform="translate(300,104) scale(1.1)" filter="url(#ts-cut)">
+    <path d="M-10,40 C-56,34 -56,-30 -4,-34 C44,-36 50,22 16,28 C-10,32 -12,-6 8,-10 C24,-12 24,12 8,12" fill="none" stroke="#D8A885" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-10,40 C-56,34 -56,-30 -4,-34 C44,-36 50,22 16,28" fill="none" stroke="url(#ts-sheen)" stroke-width="4"/>
+  </g>
+  <!-- clam -->
+  <g transform="translate(500,110) scale(1.2)" filter="url(#ts-cut)">
+    <path d="M-40,20 C-36,-18 36,-18 40,20 C14,28 -14,28 -40,20 Z" fill="#B9977B"/>
+    <g stroke="#9A7A5E" stroke-width="1.6" opacity="0.7"><path d="M0,22 L-26,-6"/><path d="M0,22 L0,-10"/><path d="M0,22 L26,-6"/></g>
+    <path d="M-24,-8 C-6,-14 14,-12 22,-4 C4,-4 -12,-4 -24,-8 Z" fill="url(#ts-sheen)"/>
+  </g>
+  <!-- pebble -->
+  <g transform="translate(700,104) scale(1.6)" filter="url(#ts-cut)">
+    <ellipse cx="0" cy="0" rx="18" ry="13" fill="#A9A694"/>
+    <ellipse cx="-5" cy="-4" rx="7" ry="4" fill="#FFFFFF" opacity="0.4"/>
+  </g>
+</svg>

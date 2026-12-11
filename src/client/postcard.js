@@ -1,5 +1,5 @@
 import { newScene, SCENES, matches, done, step } from './logic/postcard.mjs';
-import { renderScene } from './logic/scene.mjs';
+import { renderScene, layerUrls } from './logic/scene.mjs';
 import { tone, bindSoundButton } from './sound.js';
 
 const T = JSON.parse(document.getElementById('i18n').textContent);
@@ -54,14 +54,12 @@ function fail() {
 }
 function save() {
   status.classList.remove('err');
-  const svg = renderScene(mine, 'x'), img = new Image();
-  img.onload = () => {
+  const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+  Promise.all(layerUrls(mine).map(load)).then((imgs) => {
     const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
-    c.getContext('2d').drawImage(img, 0, 0, 1200, 800);
-    c.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
-  };
-  img.onerror = fail;
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const g = c.getContext('2d'); imgs.forEach((im) => g.drawImage(im, 0, 0, 1200, 800));
+    c.toBlob((blob) => { if (!blob) return fail(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'postcard.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  }, fail);
 }
 SCENES.forEach((_, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = fmt(T.sceneN, { n: i + 1 });

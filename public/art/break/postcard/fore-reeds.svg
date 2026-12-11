@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Postcard foreground: reeds">
+  <defs><filter id="cut" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#2E2A24" flood-opacity="0.12"/></filter><filter id="gr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter></defs>
+  <g filter="url(#cut)"><path d="M0,700 C260,672 560,704 820,688 C1000,678 1100,702 1200,694 L1200,800 L0,800 Z" fill="#5C6A49" filter="url(#gr)"/></g>
+  <g stroke="#45512F" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M250,760 q-10,-70 6,-120"/><path d="M276,760 q6,-66 22,-110"/><path d="M300,760 q-4,-74 10,-126"/>
+    <path d="M900,760 q-10,-66 6,-112"/><path d="M928,760 q8,-60 22,-104"/>
+  </g>
+  <g fill="#6E5A3E"><ellipse cx="256" cy="544" rx="5" ry="12"/><ellipse cx="320" cy="528" rx="5" ry="12"/><ellipse cx="906" cy="560" rx="5" ry="12"/><ellipse cx="950" cy="558" rx="5" ry="12"/></g>
+</svg>

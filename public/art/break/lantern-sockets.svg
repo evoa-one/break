@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-label="Four empty wall-outline sockets for the lantern match: circle, diamond, leaf, square">
+  <defs>
+    <!-- recessed cut in the warm wall: darker inset with soft inner shadow -->
+    <filter id="sk-in" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#2E2A24" flood-opacity="0.22"/></filter>
+    <linearGradient id="sk-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7C6A2"/><stop offset="100%" stop-color="#E4D7BB"/></linearGradient>
+  </defs>
+  <g stroke="#B8A67E" stroke-width="2.5" stroke-dasharray="7 6" fill="url(#sk-fill)">
+    <g transform="translate(100,100)" filter="url(#sk-in)"><circle r="56"/></g>
+    <g transform="translate(300,100)" filter="url(#sk-in)"><path d="M0,-60 L60,0 L0,60 L-60,0 Z"/></g>
+    <g transform="translate(500,100)" filter="url(#sk-in)"><path d="M0,-62 C42,-30 42,30 0,62 C-42,30 -42,-30 0,-62 Z"/></g>
+    <g transform="translate(700,100)" filter="url(#sk-in)"><rect x="-54" y="-54" width="108" height="108" rx="12"/></g>
+  </g>
+</svg>

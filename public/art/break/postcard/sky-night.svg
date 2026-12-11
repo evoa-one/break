@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Postcard sky: night">
+  <defs><filter id="gr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter></defs>
+  <rect width="1200" height="800" fill="#26211C"/>
+  <rect x="0" y="250" width="1200" height="120" fill="#2C2620"/>
+  <rect x="0" y="360" width="1200" height="110" fill="#342C24"/>
+  <g fill="#C9BCA3" opacity="0.5"><circle cx="160" cy="120" r="2.4"/><circle cx="300" cy="80" r="1.6"/><circle cx="470" cy="150" r="1.6"/><circle cx="640" cy="90" r="2.4"/><circle cx="900" cy="120" r="1.6"/><circle cx="1040" cy="70" r="1.6"/><circle cx="1120" cy="160" r="2.4"/><circle cx="760" cy="60" r="1.6"/><circle cx="520" cy="70" r="1.6"/><circle cx="220" cy="200" r="2.4"/></g>
+</svg>
