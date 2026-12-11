@@ -35,7 +35,7 @@ export default {
   },
   "lantern": {
     "slug": "lantern-match",
-    "name": "Lantern Match",
+    "name": "Laternen ausrichten",
     "summary": "Dreh die gemusterten Hüllen von drei Laternen, bis ihre Schatten zur Vorlage passen.",
     "title": "Lantern Match: Laternen drehen und Schatten ausrichten",
     "description": "Dreh die gemusterten Hüllen von drei Laternen, bis ihr Licht an der Wand zur Vorlage passt. Beim Drehen verändert sich der Schatten. Ohne Zeitlimit und Punkte.",
@@ -61,7 +61,7 @@ export default {
   },
   "tide": {
     "slug": "tide-tray",
-    "name": "Tide Tray",
+    "name": "Muscheln lenken",
     "summary": "Dreh kleine Flossen, um jede Muschel in die Mulde mit derselben Form zu lenken.",
     "title": "Tide Tray: Mit Flossen die Muscheln ins Ziel lenken",
     "description": "Dreh auf kleinen Brettern die Flossen und lass die Flut die Muscheln tragen. Jeder Zug lässt sich rückgängig machen. Ohne Zeitlimit und Punkte.",
@@ -100,7 +100,7 @@ export default {
   },
   "postcard": {
     "slug": "postcard-layers",
-    "name": "Postcard Layers",
+    "name": "Postkarte gestalten",
     "summary": "Ordne die gezeichneten Ebenen so an, dass sie zur kleinen Vorlage passen.",
     "title": "Postcard Layers: Eine kleine Szene nachbauen",
     "description": "Wähle für jede der fünf Ebenen eine Illustration, bis deine Postkarte zur kleinen Vorlage passt. Speichere sie als Bild. Ohne Zeitlimit und Punkte.",

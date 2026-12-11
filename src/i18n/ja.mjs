@@ -35,7 +35,7 @@ export default {
   },
   "lantern": {
     "slug": "lantern-match",
-    "name": "Lantern Match",
+    "name": "ランタン合わせ",
     "summary": "模様のある3つのランタンの筒を回し、影を輪郭に合わせます。",
     "title": "Lantern Match：ランタンを回して影を合わせる",
     "description": "模様のある3つのランタンの筒を回し、壁に映る光を輪郭に合わせます。回すたびに影が変わります。時間制限も得点もありません。",
@@ -61,7 +61,7 @@ export default {
   },
   "tide": {
     "slug": "tide-tray",
-    "name": "Tide Tray",
+    "name": "貝殻の道案内",
     "summary": "小さな羽根を回して、貝殻を同じ形のくぼみへ導きます。",
     "title": "Tide Tray：羽根を回して貝殻を導く",
     "description": "小さな盤で羽根を回し、潮の流れで貝殻を運びます。操作はどれも元に戻せます。時間制限も得点もありません。",
@@ -100,7 +100,7 @@ export default {
   },
   "postcard": {
     "slug": "postcard-layers",
-    "name": "Postcard Layers",
+    "name": "重ね絵はがき",
     "summary": "絵を重ねて、小さな見本と同じ風景を作ります。",
     "title": "Postcard Layers：小さな風景を見本に合わせる",
     "description": "5つの層それぞれで絵を選び、絵はがきを小さな見本と同じ風景に仕上げます。画像として保存できます。時間制限も得点もありません。",

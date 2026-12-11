@@ -1,6 +1,7 @@
 // Zero-dependency static build for break.evoa.one. Env: SITE_URL, BREAK_PREVIEW, GA4_ID, CF_WEB_ANALYTICS_TOKEN, ADSENSE_SLOT_ID.
 import { mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { execSync } from 'node:child_process';
 
 const OUT = process.env.OUT_DIR || 'dist';
 const SITE = (process.env.SITE_URL || 'https://break.evoa.one').replace(/\/$/, '');
@@ -8,6 +9,9 @@ const PREVIEW = process.env.BREAK_PREVIEW === '1';
 const GA4 = process.env.GA4_ID || '';
 const CWA = process.env.CF_WEB_ANALYTICS_TOKEN || '';
 const SLOT = /^\d{6,12}$/.test(process.env.ADSENSE_SLOT_ID || '') ? process.env.ADSENSE_SLOT_ID : '';
+const LOCALE = { en: 'en_US', ja: 'ja_JP', de: 'de_DE', ko: 'ko_KR' };
+const PUBLISHER = { '@type': 'Organization', name: 'A&B Network', url: 'https://anb-network.com' };
+const LASTMOD = (() => { try { return execSync('git log -1 --format=%cs', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } })() || new Date().toISOString().slice(0, 10);
 const CLIENT = 'ca-pub-2159344226108747';
 const ORDER = ['en', 'ja', 'de', 'ko'];
 const ACTS = ['lantern', 'tide', 'postcard'];
@@ -27,7 +31,7 @@ const SCENE = { lantern: 'lantern-scene', tide: 'tide-tray', postcard: 'postcard
 const AUTO_ADS = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>`;
 function head(l, t, { title, description, path, noindex, noAds }) {
   const alts = Object.keys(locales).length > 1 ? Object.keys(locales).map((x) => `<link rel="alternate" hreflang="${locales[x].hreflang}" href="${SITE}${url(x, path)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}">` : '';
-  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><meta property="og:image" content="${SITE}/og/break.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/style.css">${PREVIEW || noAds ? '' : AUTO_ADS}</head>`;
+  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><meta property="og:site_name" content="${esc(t.site.title)}"><meta property="og:locale" content="${LOCALE[l]}">${Object.keys(locales).filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" content="${LOCALE[x]}">`).join('')}<meta property="og:image" content="${SITE}/og/break.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}/og/break.jpg"><meta name="twitter:image:alt" content="${esc(title)}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/style.css">${PREVIEW || noAds ? '' : AUTO_ADS}</head>`;
 }
 
 function shell(l, t, meta, body, { scripts = [], json = '' } = {}) {
@@ -51,7 +55,7 @@ const list = (a) => `<ol>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
 function home(l, t) {
   const h = t.home;
   return shell(l, t, { title: h.title, description: h.description, path: '' }, `<section class="hero"><div class="herotxt"><h1>${esc(h.h1)}</h1><p class="lede">${esc(h.lede)}</p><ul class="principles">${h.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div><img class="heroart" src="${ART}postcard-dusk.svg" width="1200" height="800" alt=""></section>
-<ul class="tiles">${ACTS.map((a) => `<li class="tile">${thumb(a)}<div class="txt"><h2>${esc(t[a].name)}</h2><p>${esc(t[a].summary)}</p><a class="go" href="${url(l, t[a].slug)}">${esc(t.site.play)}<span class="sr">: ${esc(t[a].name)}</span></a></div></li>`).join('')}</ul>${adBlock()}`);
+<ul class="tiles">${ACTS.map((a) => `<li class="tile">${thumb(a)}<div class="txt"><h2>${esc(t[a].name)}</h2><p>${esc(t[a].summary)}</p><a class="go" href="${url(l, t[a].slug)}">${esc(t.site.play)}<span class="sr">: ${esc(t[a].name)}</span></a></div></li>`).join('')}</ul>${adBlock()}`, { json: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}${url(l)}#website`, name: t.site.title, url: `${SITE}${url(l)}`, description: h.description, inLanguage: t.hreflang, publisher: PUBLISHER }).replace(/</g, '\\u003c')}</script>` });
 }
 
 function stageFor(act, t) {
@@ -59,7 +63,7 @@ function stageFor(act, t) {
   const sound = `<button type="button" id="sound" aria-pressed="false">${esc(s.soundOff)}</button>`;
   if (act === 'lantern') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><p class="goal">${esc(A.goal)}</p><div id="game" class="lgame" role="group" aria-label="${esc(A.wallLabel)}"></div><div class="toolbar"><button type="button" id="again" class="primary">${esc(s.newBoard)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
   if (act === 'tide') return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><p class="goal">${esc(A.goal)}</p><div id="game"></div><div class="toolbar"><button type="button" id="go" class="primary">${esc(A.letIn)}</button><button type="button" id="undo">${esc(A.undo)}</button><button type="button" id="reset">${esc(A.reset)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
-  return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game"></div><div class="toolbar"><button type="button" id="again">${esc(A.newScene)}</button><button type="button" id="save" class="primary">${esc(A.save)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
+  return `<div class="stage"><div id="tabs" role="group" aria-label="${esc(A.name)}"></div><div id="game" class="g-pc"></div><div class="toolbar"><button type="button" id="again">${esc(A.newScene)}</button><button type="button" id="save" class="primary">${esc(A.save)}</button>${sound}</div><p class="status" id="status" role="status"></p></div>`;
 }
 
 // Prose already lives in the HTML; the client only needs labels and statuses.
@@ -67,7 +71,7 @@ const CLIENT_SKIP = new Set(['description', 'lede', 'how', 'about', 'summary', '
 function activity(l, t, act) {
   const A = t[act];
   const clientT = { ...Object.fromEntries(Object.entries(A).filter(([k]) => !CLIENT_SKIP.has(k))), sound: { on: t.site.soundOn, off: t.site.soundOff } };
-  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: A.name, description: A.description, url: `${SITE}${url(l, A.slug)}`, inLanguage: t.hreflang, applicationCategory: 'GameApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: { '@type': 'Organization', name: 'A&B Network', url: 'https://anb-network.com' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: A.name, description: A.description, url: `${SITE}${url(l, A.slug)}`, inLanguage: t.hreflang, applicationCategory: 'GameApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: PUBLISHER, isPartOf: { '@id': `${SITE}${url(l)}#website` } };
   const json = `<script type="application/json" id="i18n">${JSON.stringify(clientT).replace(/</g, '\\u003c')}</script><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   const others = ACTS.filter((a) => a !== act).map((a) => `<li><a href="${url(l, t[a].slug)}">${esc(t[a].name)}</a></li>`).join('');
   const body = `<a class="crumb" href="${url(l)}">&larr; ${esc(t.site.back)}</a><div class="intro"><div><h1>${esc(A.name)}</h1><p class="lede">${esc(A.lede)}</p></div><img class="introart" src="${ART}${SCENE[act]}.svg" width="1200" height="800" alt=""></div>${stageFor(act, t)}
@@ -107,7 +111,7 @@ put('robots.txt', robots);
 put('llms.txt', `# break.evoa.one\n\n> Quiet browser activities to unwind (A&B Network)\n\nBreak is a small set of calm activities that run in the browser: Lantern Match, Tide Tray and Postcard Layers. There are no timers, scores, accounts or sign-ups, and sound is off until you turn it on.\n\n## Pages\n\n${ACTS.map((a) => `- [${en[a].name}](${SITE}${url('en', en[a].slug)}): ${en[a].summary}`).join('\n')}\n- [About](${SITE}/about/): who runs the site and how it is paid for\n- [Privacy](${SITE}/privacy/): privacy information\n\n## Notes\n\n- Languages: ${Object.keys(locales).join(', ')}.\n- Free, supported by advertising that never appears on the play area.\n- Training and dataset crawlers are blocked in robots.txt.\n- Operator: A&B Network (https://anb-network.com)\n`);
 put('_redirects', '/en / 301\n/en/ / 301\n/en/* /:splat 301\n');
 put('ads.txt', 'google.com, pub-2159344226108747, DIRECT, f08c47fec0942fa0\n');
-if (!PREVIEW) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+if (!PREVIEW) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const csp = ["default-src 'self'", "script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google https://googleads.g.doubleclick.net", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://*.google-analytics.com https://*.googlesyndication.com https://*.adtrafficquality.google https://googleads.g.doubleclick.net", "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://pagead2.googlesyndication.com", "frame-src https://googleads.g.doubleclick.net https://ep2.adtrafficquality.google https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join('; ');
 put('_headers', `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Cache-Control: no-transform, public, max-age=0, must-revalidate\n${PREVIEW ? '  X-Robots-Tag: noindex, nofollow\n' : ''}`);
 // no-transform keeps Cloudflare from injecting its own beacon before consent.
