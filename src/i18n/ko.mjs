@@ -162,10 +162,11 @@ export default {
     "status": {
       "start": "겹마다 그림을 바꿔 작은 견본에 맞춰 보세요.",
       "done": "엽서가 견본과 같아졌어요.",
-      "saveFail": "이미지를 저장하지 못했습니다. 저장을 다시 눌러 주세요."
+      "saveFail": "이미지를 저장하지 못했어요."
     },
     "cardAlt": "엽서: {state}",
-    "sceneN": "장면 {n}"
+    "sceneN": "장면 {n}",
+    "retry": "다시 시도"
   },
   "about": {
     "title": "Break 소개",

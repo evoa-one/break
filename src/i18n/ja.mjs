@@ -162,10 +162,11 @@ export default {
     "status": {
       "start": "各層の絵を切り替えて、小さな見本に合わせましょう。",
       "done": "絵はがきが見本と同じになりました。",
-      "saveFail": "画像を保存できませんでした。もう一度「保存」を押してください。"
+      "saveFail": "画像を保存できませんでした。"
     },
     "cardAlt": "絵はがき：{state}",
-    "sceneN": "シーン{n}"
+    "sceneN": "シーン{n}",
+    "retry": "もう一度試す"
   },
   "about": {
     "title": "Breakについて",

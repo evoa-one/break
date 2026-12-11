@@ -46,8 +46,8 @@ export default {
     layers: ['Sky', 'Sun or moon', 'Far hills', 'Near hills', 'Foreground'],
     variants: [['Dawn', 'Midday', 'Dusk', 'Night'], ['Sun', 'Low sun', 'Moon', 'None'], ['Blue', 'Sage', 'Plum', 'Mist'], ['Meadow', 'Pine', 'Sand', 'Heather'], ['Lake', 'Reeds', 'Path', 'Cottage']],
     prev: 'Previous {layer}', next: 'Next {layer}', matches: 'matches', differs: 'not yet', newScene: 'New scene', save: 'Save image', target: 'Scene to match', yours: 'Your postcard',
-    status: { start: 'Flip through the layers to match the small scene.', done: 'The postcard matches the scene.', saveFail: 'Could not save the image. Press Save again to retry.' },
-    cardAlt: 'Postcard: {state}', sceneN: 'Scene {n}',
+    status: { start: 'Flip through the layers to match the small scene.', done: 'The postcard matches the scene.', saveFail: 'Could not save the image.' },
+    cardAlt: 'Postcard: {state}', sceneN: 'Scene {n}', retry: 'Retry',
   },
   about: {
     title: 'About Break', description: 'Who runs Break, why it exists and how it is paid for.', h1: 'About Break',

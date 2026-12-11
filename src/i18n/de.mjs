@@ -162,10 +162,11 @@ export default {
     "status": {
       "start": "Wechsle die Motive der Ebenen, bis sie zur kleinen Vorlage passen.",
       "done": "Die Postkarte entspricht der Vorlage.",
-      "saveFail": "Das Bild konnte nicht gespeichert werden. Drücke noch einmal auf Speichern."
+      "saveFail": "Das Bild konnte nicht gespeichert werden."
     },
     "cardAlt": "Postkarte: {state}",
-    "sceneN": "Szene {n}"
+    "sceneN": "Szene {n}",
+    "retry": "Erneut versuchen"
   },
   "about": {
     "title": "Über Break",
