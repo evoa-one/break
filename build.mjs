@@ -26,9 +26,11 @@ function thumb(act) {
   return renderScene([2, 0, 1, 1, 3], 'th').replace('<svg ', '<svg class="thumb" aria-hidden="true" ').replace(' role="img"', '');
 }
 
-function head(l, t, { title, description, path, noindex }) {
+// Auto ads loader (same as the hub): CMP-driven, no Accept gate; omitted on previews and on play pages.
+const AUTO_ADS = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>`;
+function head(l, t, { title, description, path, noindex, noAds }) {
   const alts = Object.keys(locales).length > 1 ? Object.keys(locales).map((x) => `<link rel="alternate" hreflang="${locales[x].hreflang}" href="${SITE}${url(x, path)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}">` : '';
-  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"></head>`;
+  return `<!doctype html><html lang="${t.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${PREVIEW || noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="canonical" href="${SITE}${url(l, path)}">${alts}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${url(l, path)}"><meta name="theme-color" content="#f5f0e6"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">${PREVIEW || noAds ? '' : AUTO_ADS}</head>`;
 }
 
 function shell(l, t, meta, body, { scripts = [], json = '' } = {}) {
@@ -69,7 +71,7 @@ function activity(l, t, act) {
   const others = ACTS.filter((a) => a !== act).map((a) => `<li><a href="${url(l, t[a].slug)}">${esc(t[a].name)}</a></li>`).join('');
   const body = `<a class="crumb" href="${url(l)}">&larr; ${esc(t.site.back)}</a><h1>${esc(A.name)}</h1><p class="lede">${esc(A.lede)}</p>${stageFor(act, t)}
 <section class="copy" aria-labelledby="how"><h2 id="how">${esc(t.site.howTitle)}</h2>${list(A.how)}<h2>${esc(t.site.aboutTitle)}</h2><p>${esc(A.about)}</p><h2>${esc(t.site.moreTitle)}</h2><ul>${others}</ul></section>${adBlock()}`;
-  return shell(l, t, { title: A.title, description: A.description, path: A.slug }, body, { scripts: [act === 'lantern' ? 'lantern' : act === 'tide' ? 'tide' : 'postcard'], json });
+  return shell(l, t, { title: A.title, description: A.description, path: A.slug, noAds: true }, body, { scripts: [act === 'lantern' ? 'lantern' : act === 'tide' ? 'tide' : 'postcard'], json });
 }
 
 // KST date shown on the Privacy page; LEGAL_DATE overrides it.
@@ -92,7 +94,7 @@ for (const [l, t] of Object.entries(locales)) {
   for (const [p, html] of pages) { put(join(base(l).slice(1), p, 'index.html'), html); urls.push(`${SITE}${url(l, p)}`); }
 }
 const en = locales.en;
-put('404.html', `${head('en', en, { title: en.notFound.title, description: en.notFound.body, path: '', noindex: true })}<body><main style="max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>${esc(en.notFound.title)}</h1><p>${esc(en.notFound.body)}</p><p><a href="/">${esc(en.site.home)}</a></p></main></body></html>`);
+put('404.html', `${head('en', en, { title: en.notFound.title, description: en.notFound.body, path: '', noindex: true, noAds: true })}<body><main style="max-width:40rem;margin:4rem auto;padding:0 1rem"><h1>${esc(en.notFound.title)}</h1><p>${esc(en.notFound.body)}</p><p><a href="/">${esc(en.site.home)}</a></p></main></body></html>`);
 
 cpSync('src/client', join(OUT, 'assets'), { recursive: true });
 for (const f of readdirSync('public')) cpSync(join('public', f), join(OUT, f));
