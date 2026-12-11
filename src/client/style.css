@@ -60,6 +60,7 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 .status.err,.err{color:var(--clay)}
 .errline{margin:.8rem 0 0;color:var(--clay)}.errline button{font:inherit;color:var(--clay);background:none;border:0;padding:0 0 0 .4rem;text-decoration:underline;cursor:pointer;min-height:44px}
 /* Loading: soft sink until the script builds the board. */
+#game.g-pc:empty{min-height:523px}@media(min-width:640px){#game.g-pc:empty{min-height:643px}}#tabs:empty{min-height:148px}@media(min-width:481px){#tabs:empty{min-height:96px}}
 #game:empty{min-height:14rem;border-radius:12px;background:var(--paper-sink)}
 #tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}#tabs button{padding:.45rem .9rem}#tabs button.home::after{content:" \2713"}
 /* Lantern Match */
@@ -168,8 +169,8 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .heroart,.introart{border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);background:var(--paper-sink)}
 @media(min-width:760px){.hero{grid-template-columns:1.1fr 1fr;gap:2rem;padding-block:1.4rem 1.6rem}}
 .intro{display:grid;gap:.4rem 2rem;align-items:center;margin-bottom:.4rem}
-.introart{max-height:180px;object-fit:contain;justify-self:center;width:auto;max-width:100%}
-@media(min-width:760px){.intro{grid-template-columns:1.3fr 1fr}.introart{max-height:none;width:100%}}
+.introart{height:180px;aspect-ratio:3/2;object-fit:contain;justify-self:center;width:auto;max-width:100%}
+@media(min-width:760px){.intro{grid-template-columns:1.3fr 1fr}.introart{height:auto;width:100%}}
 .retry{font:inherit;font-weight:600;color:var(--clay);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .4rem;display:inline-flex;align-items:center;gap:.3rem}
 @media(prefers-reduced-motion:no-preference){.lcol.fits,.layers li.ok{animation:glowp .48s ease-out}}
 @keyframes glowp{from{box-shadow:0 0 0 0 var(--glow)}60%{box-shadow:0 0 18px 2px var(--glow)}to{box-shadow:0 0 0 0 transparent}}
