@@ -10,6 +10,7 @@ npm run build            # static site into dist/
 BREAK_PREVIEW=1 npm run build   # preview: Disallow-all robots, noindex meta and X-Robots-Tag
 node tests/serve.mjs dist 8765  # local server that applies dist/_headers (CSP)
 node tests/e2e.mjs http://127.0.0.1:8765   # Chromium acceptance: layout at 360 and 1280, console/CSP, third parties before consent, each activity solved by clicking
+node tests/footer.mjs http://127.0.0.1:8765   # footer: no language list, 44px hit areas, one link style, nothing under the consent bar, 360/1280 x 4 locales x light/dark
 ```
 
 Cloudflare Pages: build command `npm run build`, output `dist`, Node 22. No dependencies to install.
