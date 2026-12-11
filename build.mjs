@@ -35,16 +35,15 @@ function head(l, t, { title, description, path, noindex, noAds }) {
 }
 
 function shell(l, t, meta, body, { scripts = [], json = '' } = {}) {
-  const nav = [['', t.site.home], ['about', t.site.about], ['privacy', t.site.privacy]];
-  const langs = Object.keys(locales).length > 1 ? `<p class="langs">${t.site.language}: ${Object.keys(locales).map((x) => `<a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a>`).join(' · ')}</p>` : '';
+  const nav = [['', t.site.home], ['privacy', t.site.privacy], ['about', t.site.about]];
   const ks = Object.keys(locales);
   const langMenu = ks.length > 1 ? `<div class="lang" data-lang><button type="button" class="langbtn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="${esc(t.site.language)}: ${esc(t.name)}"><svg class="ico" aria-hidden="true" width="20" height="20"><use href="/art/break/icons.svg#icon-globe"/></svg><span aria-hidden="true">${esc(t.name)}</span></button><ul id="lang-menu" hidden>${ks.map((x) => `<li><a href="${url(x, meta.path)}" hreflang="${locales[x].hreflang}" lang="${locales[x].hreflang}"${x === l ? ' aria-current="true"' : ''}>${esc(locales[x].name)}</a></li>`).join('')}</ul></div>` : '';
   const c = t.consent;
   return `${head(l, t, meta)}<body data-ga4="${esc(GA4)}" data-cwa="${esc(CWA)}"><a class="skip" href="#main">${t.site.skip}</a>
 <header class="top"><a class="brand" href="${url(l)}">${t.site.title}</a><nav aria-label="${t.site.title}"><ul>${ACTS.map((a) => `<li><a href="${url(l, t[a].slug)}"${meta.path === t[a].slug ? ' aria-current="page"' : ''}>${esc(t[a].name)}</a></li>`).join('')}</ul></nav>${langMenu}</header>
 <main id="main">${body}</main>
-<footer><nav aria-label="${t.site.about}"><ul>${nav.map(([p, n]) => `<li><a href="${url(l, p)}"${meta.path === p ? ' aria-current="page"' : ''}>${esc(n)}</a></li>`).join('')}<li><button type="button" class="linkbtn" id="consent-change">${esc(c.change)}</button></li></ul></nav>${langs}
-<p>${esc(t.footer.operator)} · ${esc(t.footer.partOf)}</p><p>${esc(t.footer.promo)}: <a href="https://anb-network.com" rel="noopener">${esc(t.footer.promoLink)}</a></p><p>${esc(t.footer.copyright)}</p></footer>
+<footer><nav class="foot-links" aria-label="${t.site.about}"><ul>${nav.map(([p, n]) => `<li><a href="${url(l, p)}"${meta.path === p ? ' aria-current="page"' : ''}>${esc(n)}</a></li>`).join('')}<li><button type="button" class="linkbtn" id="consent-change">${esc(c.change)}</button></li></ul></nav>
+<div class="foot-meta"><p>${esc(t.footer.operator)} · ${esc(t.footer.partOf)}</p><p>${esc(t.footer.promo)}: <a href="https://anb-network.com" rel="noopener">${esc(t.footer.promoLink)}</a></p><p>${esc(t.footer.copyright)}</p></div></footer>
 <script type="application/json" id="consent-i18n">${JSON.stringify({ text: c.text, accept: c.accept, decline: c.decline, privacyLink: c.privacyLink, change: c.change, privacyHref: url(l, 'privacy') })}</script>${json}
 <script type="module" src="/assets/consent.js"></script><script type="module" src="/assets/lang.js"></script>${scripts.map((s) => `<script type="module" src="/assets/${s}.js"></script>`).join('')}</body></html>`;
 }
