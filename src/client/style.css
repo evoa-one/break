@@ -123,11 +123,30 @@ footer ul{list-style:none;margin:.4rem 0;padding:0;display:flex;gap:1rem;flex-wr
 .sprite{overflow:hidden;position:relative;aspect-ratio:var(--fw)/var(--fh)}
 .sprite>i{position:absolute;inset:0 auto 0 0;width:calc(var(--n)*100%);background:var(--strip) 0 0/100% 100% no-repeat;animation:strip var(--dur) steps(var(--n)) var(--d,0s) infinite;will-change:transform}
 @keyframes strip{to{transform:translateX(-100%)}}
+/* One-shot acting strips run to the last frame and hold it. */
+.sprite[data-state=stir]>i,.sprite[data-state=nod]>i,.sprite[data-state=shake]>i,.sprite[data-state=smile]>i,.sprite[data-state=settle]>i{animation:once var(--dur) steps(var(--m)) var(--d,0s) 1 forwards}
+@keyframes once{to{transform:translateX(var(--end))}}
 .lamp-keeper{--n:8;--fw:200;--fh:240;--dur:1.33s;--strip:url(/art/break/sprites/lampkeeper_idle_200x240px_8f.webp);width:min(42%,120px);margin:0 auto}
+.shell.sprite{position:absolute}
 .shell{--n:6;--fw:110;--fh:110;--dur:1s}
 .shell[data-kind=scallop]{--strip:url(/art/break/sprites/shell-scallop_idle_110x110px_6f.webp)}
 .shell[data-kind=spiral]{--strip:url(/art/break/sprites/shell-spiral_idle_110x110px_6f.webp)}
 .shell[data-kind=clam]{--strip:url(/art/break/sprites/shell-clam_idle_110x110px_6f.webp)}
+.lamp-keeper[data-state=nod]{--n:5;--strip:url(/art/break/sprites/lampkeeper_nod_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.lamp-keeper[data-state=shake]{--n:6;--strip:url(/art/break/sprites/lampkeeper_shake_200x240px_6f.webp);--dur:0.750s;--m:5;--end:-83.3333%;--run:once}
+.lamp-keeper[data-state=smile]{--n:5;--strip:url(/art/break/sprites/lampkeeper_smile_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.lamp-keeper[data-state=stir]{--n:5;--strip:url(/art/break/sprites/lampkeeper_stir_200x240px_5f.webp);--dur:0.625s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=clam][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-clam_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=clam][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-clam_walk_110x110px_6f.webp);--dur:0.750s}
+.shell[data-kind=scallop][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-scallop_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=scallop][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-scallop_walk_110x110px_6f.webp);--dur:0.750s}
+.shell[data-kind=spiral][data-state=settle]{--n:5;--strip:url(/art/break/sprites/shell-spiral_settle_110x110px_5f.webp);--dur:0.714s;--m:4;--end:-80.0000%;--run:once}
+.shell[data-kind=spiral][data-state=walk]{--n:6;--strip:url(/art/break/sprites/shell-spiral_walk_110x110px_6f.webp);--dur:0.750s}
+/* Shell travel along a fin: slide, or under reduce a short fade (no translation). */
+.shell.slide{animation:slide .34s ease-in-out}
+@keyframes slide{from{transform:translate(var(--fx),var(--fy))}}
+@keyframes arrive{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.shell.slide{animation:arrive .3s ease-out}}
 /* Tab hidden: freeze every animation (class set in site.js). */
 .tab-hidden *,.tab-hidden *::before,.tab-hidden *::after{animation-play-state:paused!important}
 /* Reduced motion keeps ambient-safe life (in-place frames, glow, sub-4px bob); only vestibular motion is tagged .vest and removed. */

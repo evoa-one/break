@@ -315,3 +315,19 @@ test('lantern and tide show a goal line in every language', async () => {
     await ctx.close();
   }
 });
+
+test('lantern keeper acts on a turn and returns to idle', async () => {
+  const { ctx, page } = await open('/lantern-match/');
+  await page.click('.lcol .arrow');
+  assert.match(await page.$eval('.lamp-keeper', (e) => e.dataset.state), /^(stir|nod|smile)$/);
+  await page.waitForFunction(() => document.querySelector('.lamp-keeper').dataset.state === 'idle', null, { timeout: 3000 });
+  await ctx.close();
+});
+
+test('tide shells walk during the run and carry faces at rest', async () => {
+  const { ctx, page } = await open('/tide-tray/');
+  assert.equal(await page.$eval('.shell', (e) => e.dataset.state), 'idle');
+  await page.click('#go');
+  await page.waitForFunction(() => [...document.querySelectorAll('.shell')].some((e) => e.dataset.state === 'walk'), null, { timeout: 3000 });
+  await ctx.close();
+});

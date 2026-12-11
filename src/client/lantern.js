@@ -27,7 +27,9 @@ function piece(sheet, kind, x, cls, parent) {
   return n;
 }
 
-let set, rows;
+let set, rows, keeper, touched;
+// Restart a one-shot acting strip even when the same state repeats.
+function act(state) { keeper.dataset.state = 'idle'; void keeper.offsetWidth; keeper.dataset.state = state; }
 // Cumulative sleeve angle per row, so a wrap from the last step to the first never spins back.
 let spin;
 function build(level = -1) {
@@ -37,8 +39,9 @@ function build(level = -1) {
   root.replaceChildren();
   const wallBox = document.createElement('div'); wallBox.className = 'wall';
   const lamps = document.createElement('div'); lamps.className = 'lamps';
-  const keeper = document.createElement('div'); keeper.className = 'lamp-keeper sprite'; keeper.dataset.state = 'idle'; keeper.setAttribute('aria-hidden', 'true');
+  keeper = document.createElement('div'); touched = false; keeper.className = 'lamp-keeper sprite'; keeper.dataset.state = 'idle'; keeper.setAttribute('aria-hidden', 'true');
   keeper.append(document.createElement('i'));
+  keeper.addEventListener('animationend', (e) => { if (e.target === keeper.firstChild && keeper.dataset.state !== 'smile') keeper.dataset.state = 'idle'; });
   root.append(keeper, wallBox, lamps);
   spin = set.turns.map((t) => t * 45);
   rows = set.masks.map((mask, i) => {
@@ -88,7 +91,12 @@ function turn(i, d) {
   spin[i] += d * 45;
   set.turns[i] = (set.turns[i] + d + SLOTS) % SLOTS;
   paint(i, true);
-  tone(fits(set, i) ? 523 : 330, 0.35);
+  const fit = fits(set, i);
+  tone(fit ? 523 : 330, 0.35);
+  if (solved(set)) act('smile');
+  else if (fit) act('nod');
+  else act(touched ? 'shake' : 'stir');
+  touched = true;
   if (solved(set)) {
     status.textContent = T.status.done; tone(659, 0.8, 0.04);
     if (cur >= 0) { done[cur] = true; tabs.children[cur].classList.add('home'); }
